@@ -155,7 +155,7 @@ export const Features: React.FC = () => {
       <div className="features-aurora-glow features-aurora-indigo"></div>
 
       <PageHero
-        title="Nexora Features"
+        title="Actecal Features"
         subtitle="Experience the next generation of connected enterprise intelligence."
         imageUrl="https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=1200&auto=format&fit=crop"
       />
@@ -225,13 +225,13 @@ export const Features: React.FC = () => {
           <div className="cta-glass-blur"></div>
           <div className="cta-content">
             <span className="cta-eyebrow">The Evolution of ERP</span>
-            <h2 className="cta-title">Build your empire on Nexora</h2>
+            <h2 className="cta-title">Build your empire on Actecal</h2>
             <p className="cta-subtitle">Deploy the world's most advanced business OS in minutes.</p>
             <div className="cta-btn-group">
                 <a href="/get-started" className="cta-premium-btn">
-                Initialize Nexora <i className="fa-solid fa-chevron-right" />
+                Initialize Actecal <i className="fa-solid fa-chevron-right" />
                 </a>
-                <a href="/solutions" className="cta-ghost-btn">
+                <a href="https://actecal.com/products" className="cta-ghost-btn">
                 View Architecture
                 </a>
             </div>

@@ -1,6 +1,4 @@
 import { posts } from '../pages/blogData';
-import { appModules } from './appModules';
-import { industryCategories } from './industries';
 
 export type SiteDoc = {
   title: string;
@@ -10,56 +8,26 @@ export type SiteDoc = {
   tags?: string[];
 };
 
+// Pages that exist on this site, plus the product pages on actecal.com. Keep in sync with App.tsx routes.
 const baseDocs: SiteDoc[] = [
-  { title: 'Community', path: '/community', category: 'Hub', description: 'Explore resources, events, and community areas.' },
-  { title: 'Tutorials', path: '/tutorials', category: 'Learn', description: 'Step-by-step guides to get started.', tags: ['quick start', 'guides'] },
+  { title: 'Get started', path: '/get-started', category: 'Onboarding', description: 'Choose ERP, HMS or Exam Proctor, pick modules and launch your workspace.', tags: ['signup', 'trial', 'workspace'] },
+  { title: 'Pricing', path: '/pricing', category: 'Plans', description: 'Plans and subscriptions.', tags: ['price', 'plans', 'billing'] },
+  { title: 'Security', path: '/security', category: 'Platform', description: 'How the platform protects your data.', tags: ['security', 'database', 'sign-in'] },
+  { title: 'Features', path: '/features', category: 'Platform', description: 'What the platform does.' },
+  { title: 'About Actecal', path: '/about', category: 'Company', description: 'Who builds the platform.' },
+  { title: 'Careers', path: '/careers', category: 'Company', description: 'Work with Actecal.' },
+  { title: 'Contact', path: '/contact', category: 'Support', description: 'Talk to our team.', tags: ['sales', 'demo', 'support'] },
   { title: 'Documentation', path: '/docs', category: 'Learn', description: 'Technical documentation and references.', tags: ['api', 'guide', 'reference'] },
-  { title: 'Certifications', path: '/certifications', category: 'Learn', description: 'Validate your Nexora skills.' },
-  { title: 'Training', path: '/training', category: 'Learn', description: 'Learning tracks, workshops, and labs.' },
   { title: 'Help Center', path: '/help-center', category: 'Support', description: 'Knowledge base and FAQs.' },
-  { title: 'API Reference', path: '/api-reference', category: 'Develop', description: 'Explore API endpoints and examples.', tags: ['api', 'reference'] },
+  { title: 'API Reference', path: '/api-reference', category: 'Develop', description: 'API endpoints and examples.', tags: ['api', 'reference'] },
   { title: 'Status', path: '/status', category: 'Support', description: 'System uptime and incidents.' },
-  { title: 'Podcast', path: '/podcast', category: 'Learn', description: 'Conversations with experts.' },
-  { title: 'Education Program', path: '/education-program', category: 'Education', description: 'Resources for students and educators.' },
-  { title: 'Scale Up! Business Game', path: '/scale-up-business-game', category: 'Education', description: 'Simulation for strategy and finance.' },
-  { title: 'Download', path: '/download', category: 'Get the Software', description: 'Get Nexora for your platform.' },
-  { title: 'Compare Editions', path: '/compare-editions', category: 'Get the Software', description: 'Community vs Enterprise features.' },
-  { title: 'Releases', path: '/releases', category: 'Get the Software', description: 'What’s new in each version.' },
-  { title: 'Github', path: '/github', category: 'Collaborate', description: 'Source, issues, and PRs.' },
-  { title: 'Forum', path: '/forum', category: 'Collaborate', description: 'Ask questions and share solutions.' },
-  { title: 'Events', path: '/events', category: 'Collaborate', description: 'Conferences, meetups, and webinars.' },
-  { title: 'Translations', path: '/translations', category: 'Collaborate', description: 'Help localize Nexora.' },
-  { title: 'Become a Partner', path: '/become-a-partner', category: 'Collaborate', description: 'Join the partner program.' },
-  { title: 'Services for Partners', path: '/services-for-partners', category: 'Collaborate', description: 'Enablement and co-selling resources.' },
-  { title: 'Register your Accounting Firm', path: '/register-your-accounting-firm', category: 'Collaborate', description: 'List your accounting firm.' },
-  { title: 'Find a Partner', path: '/find-a-partner', category: 'Get Services', description: 'Directory of certified partners.' },
-  { title: 'Find an Accountant', path: '/find-an-accountant', category: 'Get Services', description: 'Directory of accountants.' },
-  { title: 'Meet an advisor', path: '/meet-an-advisor', category: 'Get Services', description: 'Book time with a Nexora expert.' },
-  { title: 'Implementation Services', path: '/implementation-services', category: 'Get Services', description: 'From discovery to go-live.' },
-  { title: 'Customer References', path: '/customer-references', category: 'Get Services', description: 'See customer success stories.' },
-  { title: 'Support', path: '/support', category: 'Support', description: 'Open tickets and browse knowledge base.' },
-  { title: 'Upgrades', path: '/upgrades', category: 'Support', description: 'Plan and execute upgrades safely.' },
-  { title: 'All Industries', path: '/industries', category: 'Industries', description: 'Explore Nexora solutions by industry.' },
-  { title: 'Blog', path: '/blog', category: 'Learn', description: 'All blog posts.' }
+  { title: 'Blog', path: '/blog', category: 'Learn', description: 'All blog posts.' },
+  { title: 'Actecal ERP', path: 'https://actecal.com/products/erp', category: 'Product', description: 'Cloud ERP for manufacturers and traders.', tags: ['erp', 'inventory', 'gst', 'mcp', 'ai agents'] },
+  { title: 'Actecal Accounts', path: 'https://actecal.com/products/accounts', category: 'Product', description: 'GST accounting software.', tags: ['accounting', 'gst', 'tds'] },
+  { title: 'Actecal HMS', path: 'https://actecal.com/products/hms', category: 'Product', description: 'Hospital management software with ABHA.', tags: ['hospital', 'opd', 'ipd', 'abha'] },
+  { title: 'Actecal Spectra', path: 'https://actecal.com/products/spectra-pacs', category: 'Product', description: 'Cloud PACS and DICOM viewer.', tags: ['pacs', 'dicom', 'radiology'] },
+  { title: 'Actecal Exam Proctor', path: 'https://actecal.com/products/exam-proctor', category: 'Product', description: 'Secure computer-based exams.', tags: ['exam', 'proctoring', 'test'] },
 ];
-
-const appDocs: SiteDoc[] = appModules.map(m => ({
-  title: m.name,
-  path: `/apps/${m.slug}`,
-  category: `App • ${m.category}`,
-  description: m.description,
-  tags: ['app', 'module', m.category, ...m.integrations]
-}));
-
-const industryDocs: SiteDoc[] = industryCategories.flatMap(cat =>
-  cat.industries.map(ind => ({
-    title: ind.name,
-    path: `/industries/${ind.slug}`,
-    category: `Industry • ${cat.name}`,
-    description: ind.description,
-    tags: ['industry', 'solution', cat.name, ...ind.keyFeatures]
-  }))
-);
 
 const blogDocs: SiteDoc[] = posts.map(p => ({
   title: p.title,
@@ -69,7 +37,7 @@ const blogDocs: SiteDoc[] = posts.map(p => ({
   tags: ['blog', 'article', p.category]
 }));
 
-export const siteIndex: SiteDoc[] = [...baseDocs, ...appDocs, ...industryDocs, ...blogDocs];
+export const siteIndex: SiteDoc[] = [...baseDocs, ...blogDocs];
 
 export function searchSite(query: string): Array<{ doc: SiteDoc; score: number }> {
   const q = query.trim().toLowerCase();

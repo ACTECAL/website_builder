@@ -54,7 +54,7 @@ export const APIReference: React.FC = () => {
       body: (
         <div>
           <h3>Base URL</h3>
-          <pre className="api-code-block">https://api.nexora.com/v1</pre>
+          <pre className="api-code-block">https://api.actecal.com/v1</pre>
 
           <h3>Users</h3>
           <div className="api-endpoint-list">
@@ -153,7 +153,7 @@ Enterprise:   10,000 requests / hour`}</pre>
           <pre className="api-code-block">{`const axios = require('axios');
 
 const client = axios.create({
-  baseURL: 'https://api.nexora.com/v1',
+  baseURL: 'https://api.actecal.com/v1',
   headers: { 'Authorization': 'Bearer YOUR_API_KEY' }
 });
 
@@ -172,7 +172,7 @@ async function getUsers() {
 headers = { 'Authorization': 'Bearer YOUR_API_KEY' }
 
 response = requests.get(
-    'https://api.nexora.com/v1/users',
+    'https://api.actecal.com/v1/users',
     headers=headers
 )
 
@@ -188,7 +188,7 @@ else:
   return (
     <SupportLayout
       title="API Reference"
-      intro="Complete coverage of endpoints, authentication flows, and integration recipes for Nexora."
+      intro="Complete coverage of endpoints, authentication flows, and integration recipes for Actecal."
     >
       <div className={isWide ? 'api-ref-wrapper' : ''} style={isWide ? {} : { display: 'flex', flexDirection: 'column', gap: 24 }}>
 
@@ -224,7 +224,7 @@ else:
             <p>Explore deeper guides or reach our developer relations team for bespoke support.</p>
             <div className="api-help-btns">
               <Link to="/docs" className="api-help-btn-primary">View Documentation</Link>
-              <a href="mailto:developers@nexora.com" className="api-help-btn-secondary">Contact Dev Support</a>
+              <a href="mailto:sales@actecal.com" className="api-help-btn-secondary">Contact Dev Support</a>
             </div>
           </div>
         </div>

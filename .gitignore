@@ -21,3 +21,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Local build and lint output
+*.log
+build_log*.txt
+full_error_log*.txt
+lint*.txt

@@ -26,6 +26,8 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   signIn: (username: string, password: string) => Promise<any>;
+  // Completes CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED (first sign-in with the temporary password).
+  completeNewPassword: (newPassword: string) => Promise<any>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
   getJwtToken: () => Promise<string | null>;
@@ -103,8 +105,6 @@ const handleSignIn = async (username: string, password: string) => {
   try {
     const res = await signIn({ username, password });
 
-    console.log("SIGN IN RESPONSE:", res);
-
     // ✅ LOGIN SUCCESS
     if (res.isSignedIn) {
       await refreshUser();
@@ -127,6 +127,14 @@ const handleSignIn = async (username: string, password: string) => {
     throw error;
   }
 };
+
+  const handleCompleteNewPassword = async (newPassword: string) => {
+    const res = await confirmSignIn({ challengeResponse: newPassword });
+    if (res.isSignedIn) {
+      await refreshUser();
+    }
+    return res;
+  };
 
   const handleSignOut = async () => {
     try {
@@ -171,6 +179,7 @@ const handleSignIn = async (username: string, password: string) => {
     isLoading,
     isAuthenticated,
     signIn: handleSignIn,
+    completeNewPassword: handleCompleteNewPassword,
     signOut: handleSignOut,
     refreshUser,
     getJwtToken

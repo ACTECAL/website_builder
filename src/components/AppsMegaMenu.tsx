@@ -1,83 +1,64 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Package, PenTool, Cloud, DollarSign, TrendingUp, Globe, Users, Megaphone, Briefcase, Zap, Boxes } from 'lucide-react';
-import { appCategories } from '../data/appModules';
+import { ArrowRight, ArrowUpRight, BookOpen, Building2, Calculator, HeartPulse, ScanLine } from 'lucide-react';
 import '../styles/AppsMegaMenu.css';
 
+// Actecal's real products. Each name opens its page on the corporate site (actecal.com); the footer of the
+// menu starts onboarding. `product` must match an onboarding catalog name (ERP, HMS or Exam).
+export const ACTECAL_PRODUCTS = [
+  { name: 'Actecal ERP', text: 'Cloud ERP for manufacturers and traders', href: 'https://actecal.com/products/erp', product: 'ERP', icon: Building2 },
+  { name: 'Actecal Accounts', text: 'GST accounting, built into ERP', href: 'https://actecal.com/products/accounts', product: 'ERP', icon: Calculator },
+  { name: 'Actecal HMS', text: 'Hospital management with ABHA', href: 'https://actecal.com/products/hms', product: 'HMS', icon: HeartPulse },
+  { name: 'Actecal Spectra', text: 'Cloud PACS and DICOM viewer', href: 'https://actecal.com/products/spectra-pacs', product: 'HMS', icon: ScanLine },
+  { name: 'Actecal Exam Proctor', text: 'Secure computer-based exams', href: 'https://actecal.com/products/exam-proctor', product: 'Exam', icon: BookOpen },
+];
+
 export const AppsMegaMenu: React.FC<{
-    isOpen: boolean;
-    onMouseEnter: () => void;
-    onMouseLeave: () => void;
+  isOpen: boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
 }> = ({ isOpen, onMouseEnter, onMouseLeave }) => {
-    if (!isOpen) return null;
+  if (!isOpen) return null;
 
-    // Categories are styled purely via CSS mapped by title.
+  return (
+    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} className="apps-mega-menu">
+      <div className="apps-mega-menu-content">
+        <ul className="ap-products">
+          {ACTECAL_PRODUCTS.map(({ name, text, href, icon: Icon }) => (
+            <li key={name}>
+              <a href={href} className="ap-product">
+                <span className="ap-product-icon">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="ap-product-name">
+                    {name}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </span>
+                  <span className="ap-product-text">{text}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-    const categoryIcons: Record<string, React.ReactNode> = {
-        'Finance': <DollarSign size={16} strokeWidth={2.5} />,
-        'Sales': <TrendingUp size={16} strokeWidth={2.5} />,
-        'Websites': <Globe size={16} strokeWidth={2.5} />,
-        'Supply Chain': <Boxes size={16} strokeWidth={2.5} />,
-        'Human Resources': <Users size={16} strokeWidth={2.5} />,
-        'Marketing': <Megaphone size={16} strokeWidth={2.5} />,
-        'Services': <Briefcase size={16} strokeWidth={2.5} />,
-        'Productivity': <Zap size={16} strokeWidth={2.5} />,
-    };
-
-    return (
-        <div
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-            className="apps-mega-menu"
-        >
-            <div className="apps-mega-menu-content">
-                <div className="apps-grid">
-                    {appCategories.map((category, idx) => {
-                        const styleClass = `category-theme-${category.title.toLowerCase().replace(' ', '-')}`;
-                        return (
-                            <div key={category.title} className={`apps-category delay-${idx}`}>
-                                <h4 className={`apps-category-title ${styleClass}`}>
-                                    <span className={`category-title-icon ${styleClass}-icon`}>
-                                        {categoryIcons[category.title]}
-                                    </span>
-                                    {category.title}
-                                </h4>
-                                <ul className="apps-items-list">
-                                    {category.modules.map(module => (
-                                        <li key={module.slug}>
-                                            <Link
-                                                to={`/apps/${module.slug}`}
-                                                className="apps-item-link"
-                                            >
-                                                {module.name}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        );
-                    })}
-                </div>
+      <div className="apps-mega-menu-footer">
+        <div className="footer-links-container">
+          <Link to="/get-started" className="footer-link">
+            <div className="footer-link-icon-wrapper">
+              <ArrowRight size={16} aria-hidden="true" />
             </div>
-
-            <div className="apps-mega-menu-footer">
-                <div className="footer-links-container">
-                    <FooterLink icon={<Package size={16} />} text="Third party apps" to="/third-party" />
-                    <FooterLink icon={<PenTool size={16} />} text="Odoo Studio" to="/studio" />
-                    <FooterLink icon={<Cloud size={16} />} text="Odoo Cloud Platform" to="/cloud" />
-                </div>
+            Launch your workspace
+          </Link>
+          <a href="https://actecal.com/products" className="footer-link">
+            <div className="footer-link-icon-wrapper">
+              <ArrowUpRight size={16} aria-hidden="true" />
             </div>
+            Compare all products
+          </a>
         </div>
-    );
+      </div>
+    </div>
+  );
 };
-
-const FooterLink = ({ icon, text, to }: { icon: React.ReactNode; text: string; to: string }) => (
-    <Link
-        to={to}
-        className="footer-link"
-    >
-        <div className="footer-link-icon-wrapper">{icon}</div>
-        {text}
-    </Link>
-);
-

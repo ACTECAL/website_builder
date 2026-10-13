@@ -84,7 +84,7 @@ const Security: React.FC = () => {
 
           <p className="sec-hero-sub">
             Your data deserves the highest standard of protection. From isolated databases
-            to end-to-end encryption, Acteal is built on a security-first architecture —
+            to end-to-end encryption, Actecal is built on a security-first architecture —
             at every tier.
           </p>
 

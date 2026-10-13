@@ -166,3 +166,52 @@
     border: 0;
     display: block;
 }
+
+/* Enquiry form (Contact.tsx) */
+.form-row {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.contact-input {
+  font-size: 16px; /* 16px stops iOS Safari zooming in on focus */
+}
+select.contact-input {
+  appearance: auto;
+  background: #fff;
+}
+.contact-input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+.field-error {
+  margin: 6px 0 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+.contact-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.btn-send:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.status-message a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+a.channel-value {
+  color: inherit;
+  text-decoration: none;
+}
+a.channel-value:hover {
+  text-decoration: underline;
+}

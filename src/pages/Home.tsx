@@ -26,7 +26,6 @@ import {
   Lock,
   Settings2,
   Star,
-  Play,
 } from "lucide-react";
 import { BASE_URL } from "./Profile";
 
@@ -225,55 +224,54 @@ const getFeatureList = (plan: any) => {
         <div className="h-container h-hero-inner">
           <div className="h-hero-badge">
             <span className="h-badge-dot" />
-            6-Month Free Trial · No Credit Card Required
+            Cloud-native · Compliance-ready · Human-in-the-loop
           </div>
 
           <h1 className="h-hero-title">
             One Platform.<br />
-            <span className="h-hero-title-blue">All Your Business Apps.</span>
+            <span className="h-hero-title-blue">AI in Every Workflow.</span>
           </h1>
 
           <p className="h-hero-desc">
-            Launch your entire business stack from a single URL. Enjoy a{' '}
-            <strong>3-month free trial</strong> on all plans — or use the platform{' '}
-            <strong>completely free forever</strong> if you're a single user.
+            Choose ERP, HMS or Exam Proctor, add only the modules you need,
+            and launch your organisation's workspace from one secure URL.
           </p>
 
           <div className="h-hero-actions">
             <Link to="/get-started" className="h-btn h-btn-blue">
-              <Zap size={16} /> Get Started — It's Free
+              <Zap size={16} /> Get Started
             </Link>
-            <button className="h-btn h-btn-ghost">
-              <Play size={12} className="h-play-icon" /> Watch Demo
-            </button>
+            <a href="#apps" className="h-btn h-btn-ghost">
+              Explore products
+            </a>
           </div>
 
-          {/* Stats bar */}
+          {/* Platform proof points: factual labels, not unverified usage or uptime claims. */}
           <div className="h-hero-stats">
             <div className="h-stat">
-              <span className="h-stat-num">10K+</span>
-              <span className="h-stat-lbl">Active Users</span>
+              <span className="h-stat-num">AI-first</span>
+              <span className="h-stat-lbl">Built into workflows</span>
             </div>
             <div className="h-stat-divider" />
             <div className="h-stat">
-              <span className="h-stat-num">99.9%</span>
-              <span className="h-stat-lbl">Uptime</span>
+              <span className="h-stat-num">One URL</span>
+              <span className="h-stat-lbl">Your workspace</span>
             </div>
             <div className="h-stat-divider" />
             <div className="h-stat">
-              <span className="h-stat-num">24/7</span>
-              <span className="h-stat-lbl">Support</span>
+              <span className="h-stat-num">Modular</span>
+              <span className="h-stat-lbl">Choose what you need</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── OUR APPLICATIONS (Products) ────────────────────────── */}
+      {/* ── PRODUCTS ────────────────────────── */}
       <section className="h-apps" id="apps">
         <div className="h-container">
           <div className="h-section-hdr">
-            <p className="h-section-label">OUR APPLICATIONS</p>
-            <h2 className="h-section-title">Everything Your Business Needs</h2>
+            <p className="h-section-label">PRODUCTS</p>
+            <h2 className="h-section-title">Pick a product. Add the modules you need.</h2>
             <p className="h-section-sub">
               Powerful apps, one unified platform. Deploy what you need, when you need it.
             </p>

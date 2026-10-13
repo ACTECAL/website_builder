@@ -72,7 +72,6 @@ export const Profile: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setBackendUser(data.user);
-        console.log('Backend user data:', data.user);
       } else {
         console.error('Failed to fetch backend user data:', response.status, response.statusText);
       }
@@ -98,7 +97,6 @@ export const Profile: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setSubscriptionData(data.data);
-        console.log('Subscription data:', data.data);
       } else {
         console.error('Failed to fetch subscription data:', response.status, response.statusText);
       }
@@ -128,7 +126,6 @@ export const Profile: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setPlans(data.data);
-        console.log('Available plans:', data.data);
       } else {
         console.error('Failed to fetch plans:', response.status, response.statusText);
       }
@@ -186,7 +183,6 @@ export const Profile: React.FC = () => {
 
     const { payment_url, form_data } = result.data;
 
-    console.log("🚀 Sending to PayU:", form_data);
 
     // === Create & Submit Form to PayU ===
     const form = document.createElement('form');
@@ -226,7 +222,6 @@ export const Profile: React.FC = () => {
     try {
       // For now, simulate PayU payment
       // In production, this would integrate with actual PayU SDK/API
-      console.log('Initiating PayU payment for plan:', plan.name, 'Payment ID:', paymentId);
       
       // Simulate payment processing delay
       await new Promise(resolve => setTimeout(resolve, 2000));
@@ -271,7 +266,6 @@ export const Profile: React.FC = () => {
 
       if (response.ok) {
         const data = await response.json();
-        console.log('Payment processed successfully:', data);
         return { success: true, data };
       } else {
         console.error('Payment processing failed:', response.status, response.statusText);

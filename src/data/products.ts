@@ -490,9 +490,9 @@ const FALLBACK_PRODUCTS: Product[] = [
         description: "RFQ, Purchase orders, Vendor management & bills",
       },
       {
-        id: "erp:inventory",
-        name: "Inventory",
-        description: "Stock tracking, Multi-warehouse, Serial/Lot numbers",
+        id: "erp:accounts",
+        name: "Accounts",
+        description: "Vouchers, ledgers, GST returns, bank reconciliation and financial statements",
       }
     ],
     "fav-icon": "/icons/erp-favicon.png",
@@ -532,10 +532,15 @@ const FALLBACK_PRODUCTS: Product[] = [
           "Manage patients, appointments, billing, and hospital operations",
       },
       {
-        id: "erp:hmsai",
+        id: "erp:hms_ai",
         name: "HMS AI",
         description:
-          "AI-powered insights, reports, and smart hospital automation",
+          "AI scribe, report templates and knowledge base for clinicians",
+      },
+      {
+        id: "erp:hms_accounts",
+        name: "Hospital Accounts",
+        description: "Hospital billing and accounts in the same workspace",
       },
     ],
     "fav-icon": "/icons/hms-favicon.png",
@@ -568,9 +573,10 @@ const FALLBACK_PRODUCTS: Product[] = [
     color: "#0984E3",
     modules: [
       {
-        id: "exam:all",
+        // Must be erp:exam: the ERP side menu shows Exam Management only for that module id.
+        id: "erp:exam",
         name: "Exam",
-        description: "Create & manage MCQ, subjective, true/false questions",
+        description: "Question bank, exams, batches, candidates and results",
       },
     ],
     "fav-icon": "/icons/exam-favicon.png",
@@ -602,30 +608,12 @@ const FALLBACK_PRODUCTS: Product[] = [
     name: "Account",
     color: "#0984E3",
     modules: [
+      // The ERP UI only knows erp:accounts (account:* ids enabled no menu), so this product
+      // offers the same module as the live catalog's ERP product.
       {
-        id: "account:ledger",
-        name: "General Ledger",
-        description: "Journal entries, trial balance, ledger management",
-      },
-      {
-        id: "account:invoicing",
-        name: "Invoicing & Billing",
-        description: "Create GST invoices, recurring bills, payment reminders",
-      },
-      {
-        id: "account:expenses",
-        name: "Expenses & Reimbursement",
-        description: "Track expenses, approvals, reimbursement workflow",
-      },
-      {
-        id: "account:bank_reco",
-        name: "Bank Reconciliation",
-        description: "Auto bank feed matching & reconciliation",
-      },
-      {
-        id: "account:reports",
-        name: "Financial Reports",
-        description: "P&L, Balance Sheet, Cash Flow, GST reports",
+        id: "erp:accounts",
+        name: "Accounts",
+        description: "Vouchers, ledgers, GST returns, TDS/TCS, bank reconciliation, P&L and balance sheet",
       },
     ],
     "fav-icon": "/icons/account-favicon.png",
@@ -667,7 +655,6 @@ export const getProducts = async (): Promise<Product[]> => {
   try {
     const { productsApi } = await import('../services/productsApi');
     cachedProducts = await productsApi.getCachedProducts();
-    console.log("cachedProducts",cachedProducts)
     return cachedProducts;
   } catch (error) {
     console.error('Failed to fetch products from API, using fallback:', error);

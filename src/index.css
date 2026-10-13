@@ -15,12 +15,12 @@ body {
   width: 100%;
 }
 
-/* Odoo-inspired design system tokens */
+/* Design system tokens */
 :root {
   --color-text: #1a1a1a;
   --color-muted: #666666;
 
-  /* Odoo Purple Palette */
+  /* Purple palette */
   --color-primary: #714B67;
   --color-primary-600: #613d58;
   --color-primary-700: #523049;
@@ -30,7 +30,7 @@ body {
 
   /* Accent Colors */
   --color-accent: #00A09D;
-  /* Odoo Teal */
+  /* Teal */
   --color-accent-hover: #008b88;
 
   /* Neutral Surfaces */

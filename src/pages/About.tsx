@@ -13,8 +13,8 @@ export const About: React.FC = () => {
     <main>
       <AnimatedBackground variant="gradient" intensity="medium">
         <PageHero
-          title="About Nexora"
-          subtitle="we build modern, modular business apps so teams can move faster and work as one."
+          title="About Actecal"
+          subtitle="an AI-first cloud platform for operations, healthcare, finance and exams—modular by design and built to make teams faster."
           imageUrl="https://assets-persist.lovart.ai/agent_images/b25bca6b-06e7-40a8-88a2-64c1d4826334.jpg"
           emphasize="scribble"
           textColor="#ffffff"
@@ -32,9 +32,9 @@ export const About: React.FC = () => {
                 className="about-intro-card"
               >
                 <p className="about-intro-text">
-                  at nexora we believe the best software doesn't just help businesses run—it helps them thrive. in a world where companies are overloaded with tools, logins, and scattered data, we set out to create a unified platform that feels intuitive, scales with your needs, and makes collaboration effortless.
+                  at actecal, AI is part of the workflow—not a separate add-on. our ERP, hospital, imaging and exam products combine practical automation with a modular cloud platform, so teams can work faster without losing control of their data or decisions.
                   <br /><br />
-                  our mission is simple: give every business the power of enterprise-level systems without the complexity, cost, or rigidity.
+                  our mission is simple: make useful AI and enterprise-grade systems accessible to growing organisations, while building skilled technology careers in Uttarakhand.
                 </p>
               </CreativeCard>
             </FloatingElement>
@@ -81,14 +81,14 @@ export const About: React.FC = () => {
                 {
                   title: "Modular first",
                   subtitle: "Start small, expand when you need",
-                  content: "Business software shouldn't be 'all or nothing.' with Nexora, you can begin with one app—like CRM or finance—and expand as your company grows. this modularity ensures you always have what you need, without paying for what you don't.",
+                  content: "Business software shouldn't be 'all or nothing.' with Actecal, you can begin with one app—like CRM or finance—and expand as your company grows. this modularity ensures you always have what you need, without paying for what you don't.",
                   variant: "glass" as const,
                   icon: <i className="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
                 },
                 {
-                  title: "Open by default",
-                  subtitle: "API-first with clean integrations",
-                  content: "We believe businesses should own their data, not lock it away in silos. Nexora is API-first and designed for seamless integrations with the tools you already use.",
+                  title: "AI-first, human-controlled",
+                  subtitle: "Useful automation with accountable decisions",
+                  content: "AI should reduce repetitive work without taking responsibility away from people. Actecal puts practical AI inside workflows and keeps users in control of every business and clinical decision.",
                   variant: "gradient" as const,
                   icon: <i className="fa-solid fa-link" aria-hidden="true"></i>
                 },
@@ -102,7 +102,7 @@ export const About: React.FC = () => {
                 {
                   title: "One coherent system",
                   subtitle: "Not a pile of tabs",
-                  content: "Nexora is designed to feel like one connected brain for your company. no jumping between tabs, no hunting for files—just one seamless experience.",
+                  content: "Actecal is designed to feel like one connected brain for your company. no jumping between tabs, no hunting for files—just one seamless experience.",
                   variant: "cyber" as const,
                   icon: <i className="fa-solid fa-brain" aria-hidden="true"></i>
                 }
@@ -173,11 +173,11 @@ export const About: React.FC = () => {
                 className="about-closing-card"
               >
                 <p className="about-closing-text">
-                  at nexora, we believe every business—no matter its size—deserves software that feels powerful, simple, and beautifully connected. we started small, we've grown with our customers, and we're just getting started.
+                  at actecal, we believe every business—no matter its size—deserves software that feels powerful, simple, and beautifully connected. we started small, we've grown with our customers, and we're just getting started.
                 </p>
                 <p className="about-closing-cta">
                   <i className="fa-solid fa-arrow-right" aria-hidden="true" style={{ marginRight: 8 }}></i>
-                  <a href="/solutions" className="about-closing-link">explore nexora today</a> — and build the system your business deserves.
+                  <a href="https://actecal.com/products" className="about-closing-link">explore actecal today</a> — and build the system your business deserves.
                 </p>
               </CreativeCard>
             </FloatingElement>

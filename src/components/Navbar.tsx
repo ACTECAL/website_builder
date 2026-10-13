@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { AppsMegaMenu } from './AppsMegaMenu';
-import { IndustriesMegaMenu } from './IndustriesMegaMenu';
+import { ACTECAL_PRODUCTS, AppsMegaMenu } from './AppsMegaMenu';
 import { NexoraLogo } from './NexoraLogo';
 import { useAuth } from '../contexts/AuthContext';
 import { User, LogOut } from 'lucide-react';
@@ -13,9 +12,7 @@ const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [isAppsMenuOpen, setIsAppsMenuOpen] = useState(false);
-  const [isIndustriesMenuOpen, setIsIndustriesMenuOpen] = useState(false);
   const closeAppsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const closeIndustriesTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollY = useRef(0);
   const navItemsRef = useRef<{ element: HTMLElement; rect: DOMRect }[]>([]);
   const rafId = useRef<number>(0);
@@ -28,17 +25,6 @@ const Navbar: React.FC = () => {
   const handleAppsMouseLeave = () => {
     closeAppsTimeoutRef.current = setTimeout(() => {
       setIsAppsMenuOpen(false);
-    }, 150);
-  };
-
-  const handleIndustriesMouseEnter = () => {
-    if (closeIndustriesTimeoutRef.current) clearTimeout(closeIndustriesTimeoutRef.current);
-    setIsIndustriesMenuOpen(true);
-  };
-
-  const handleIndustriesMouseLeave = () => {
-    closeIndustriesTimeoutRef.current = setTimeout(() => {
-      setIsIndustriesMenuOpen(false);
     }, 150);
   };
 
@@ -144,23 +130,16 @@ const Navbar: React.FC = () => {
               onMouseLeave={handleAppsMouseLeave}
               className={`nav-link-item ${isAppsMenuOpen ? 'active' : ''}`}
             >
-              Applications
+              Products
             </div>
-            {/* <div
-              onMouseEnter={handleIndustriesMouseEnter}
-              onMouseLeave={handleIndustriesMouseLeave}
-              className={`nav-link-item ${isIndustriesMenuOpen ? 'active' : ''}`}
-            >
-              Industries
-            </div> */}
-               <NavLink to="/security" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
-              Security
-            </NavLink>
-            <NavLink to="/community" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
-              Community
-            </NavLink>
             <NavLink to="/pricing" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
               Pricing
+            </NavLink>
+            <NavLink to="/security" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
+              Security
+            </NavLink>
+            <NavLink to="/contact" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
+              Contact
             </NavLink>
           </div>
         )}
@@ -202,43 +181,28 @@ const Navbar: React.FC = () => {
         onMouseEnter={handleAppsMouseEnter}
         onMouseLeave={handleAppsMouseLeave}
       />
-      <IndustriesMegaMenu
-        isOpen={isIndustriesMenuOpen}
-        onMouseEnter={handleIndustriesMouseEnter}
-        onMouseLeave={handleIndustriesMouseLeave}
-      />
 
       {/* Mobile Menu Content */}
       {isMobile && isMobileMenuOpen && (
         <div className="mobile-menu">
           {/* Main Navigation */}
           <div className="mobile-menu-section">
-            <div 
-              onClick={() => {
-                setIsAppsMenuOpen(!isAppsMenuOpen);
-                setIsIndustriesMenuOpen(false);
-              }} 
-              className="nav-link-item"
-            >
-              Applications
-            </div>
-            <div 
-              onClick={() => {
-                setIsIndustriesMenuOpen(!isIndustriesMenuOpen);
-                setIsAppsMenuOpen(false);
-              }} 
-              className="nav-link-item"
-            >
-              Industries
-            </div>
+            <p className="mobile-menu-label">Products</p>
+            <ul className="mobile-products">
+              {ACTECAL_PRODUCTS.map((item) => (
+                <li key={item.name}>
+                  <a href={item.href}>{item.name}</a>
+                </li>
+              ))}
+            </ul>
+            <NavLink to="/pricing" className="nav-link-item" onClick={() => setIsMobileMenuOpen(false)}>
+              Pricing
+            </NavLink>
             <NavLink to="/security" className="nav-link-item" onClick={() => setIsMobileMenuOpen(false)}>
               Security
             </NavLink>
-            <NavLink to="/community" className="nav-link-item" onClick={() => setIsMobileMenuOpen(false)}>
-              Community
-            </NavLink>
-            <NavLink to="/pricing" className="nav-link-item" onClick={() => setIsMobileMenuOpen(false)}>
-              Pricing
+            <NavLink to="/contact" className="nav-link-item" onClick={() => setIsMobileMenuOpen(false)}>
+              Contact
             </NavLink>
           </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Linkedin, Github, HelpCircle, Mail, ArrowUp } from 'lucide-react';
+import { ArrowUp, Github, HelpCircle, Linkedin, Mail, MapPin } from 'lucide-react';
 import '../styles/Footer.css';
 
 const Footer: React.FC = () => {
@@ -8,103 +8,69 @@ const Footer: React.FC = () => {
 
   return (
     <footer className="ft-footer">
-      {/* ── MAIN ─────────────────────────────────────────────── */}
       <div className="ft-main">
         <div className="ft-container">
-
-          {/* LEFT – brand */}
           <div className="ft-brand">
             <div className="ft-logo">
-              <div className="ft-logo-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M13 2L4 14h8l-1 8 9-12h-8l1-8z" fill="white" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <span className="ft-logo-name">Acteal</span>
+              <img src="/actecal-logo.svg" alt="Actecal — engineered at altitude" width="246" height="45" />
             </div>
             <p className="ft-brand-desc">
-              The modern scheduling and calendar platform built for fast-moving teams.
-              Simplify coordination, boost productivity.
+              AI-first products and custom software for manufacturing, healthcare, fintech, insurtech and education, from Actecal Private Limited.
             </p>
             <div className="ft-socials">
-              <a href="#" className="ft-social-btn" aria-label="Help">
+              <Link to="/help-center" className="ft-social-btn" aria-label="Help centre">
                 <HelpCircle size={16} />
-              </a>
-              <a href="#" className="ft-social-btn" aria-label="LinkedIn">
+              </Link>
+              <a href="https://www.linkedin.com/company/actecal/" target="_blank" rel="noopener noreferrer" className="ft-social-btn" aria-label="Actecal on LinkedIn">
                 <Linkedin size={16} />
               </a>
-              <a href="#" className="ft-social-btn" aria-label="GitHub">
+              <a href="https://github.com/ACTECAL" target="_blank" rel="noopener noreferrer" className="ft-social-btn" aria-label="Actecal on GitHub">
                 <Github size={16} />
               </a>
             </div>
           </div>
 
-          {/* RIGHT – link columns */}
           <div className="ft-cols">
-
-            {/* PRODUCT */}
             <div className="ft-col">
-              <h4 className="ft-col-title">PRODUCT</h4>
+              <h4 className="ft-col-title">PLATFORM</h4>
               <ul className="ft-col-links">
-                <li><Link to="/features">Features</Link></li>
+                <li><Link to="/get-started">Get started</Link></li>
+                <li><a href="https://actecal.com/products">Products</a></li>
                 <li><Link to="/pricing">Pricing</Link></li>
                 <li><Link to="/security">Security</Link></li>
-                <li><Link to="/roadmap">Roadmap</Link></li>
-                <li>
-                  <Link to="/changelog">
-                    Changelog <span className="ft-badge ft-badge-new">New</span>
-                  </Link>
-                </li>
               </ul>
             </div>
 
-            {/* COMPANY */}
             <div className="ft-col">
               <h4 className="ft-col-title">COMPANY</h4>
               <ul className="ft-col-links">
-                <li><Link to="/about">About Us</Link></li>
-                <li>
-                  <Link to="/careers">
-                    Careers <span className="ft-badge ft-badge-hiring">Hiring</span>
-                  </Link>
-                </li>
-                <li><Link to="/blog">Blog</Link></li>
-                <li><Link to="/contact">Contact</Link></li>
-                <li><Link to="/partners">Partners</Link></li>
+                <li><a href="https://actecal.com/about">About Actecal</a></li>
+                <li><a href="https://actecal.com/careers">Careers</a></li>
+                <li><a href="https://actecal.com/contact">Contact</a></li>
+                <li><a href="https://actecal.com">Corporate website</a></li>
               </ul>
             </div>
 
-            {/* LEGAL */}
             <div className="ft-col">
               <h4 className="ft-col-title">LEGAL</h4>
               <ul className="ft-col-links">
-                <li><Link to="/privacy">Privacy Policy</Link></li>
-                <li><Link to="/terms">Terms of Service</Link></li>
-                <li><Link to="/cookies">Cookie Policy</Link></li>
-                <li><Link to="/gdpr">GDPR</Link></li>
+                <li><a href="https://actecal.com/privacy-policy">Privacy policy</a></li>
+                <li><a href="https://actecal.com/terms-and-conditions">Terms and conditions</a></li>
+                <li><a href="https://actecal.com/refund-policy">Refund policy</a></li>
               </ul>
             </div>
-
           </div>
         </div>
       </div>
 
-      {/* ── BOTTOM BAR ───────────────────────────────────────── */}
       <div className="ft-bottom">
         <div className="ft-container ft-bottom-inner">
-          {/* left */}
-          <span className="ft-copy">© 2025 Acteal, Inc. All rights reserved.</span>
-
-          {/* email */}
-          <a href="mailto:info@acteal.com" className="ft-email">
-            <Mail size={13} /> info@acteal.com
+          <span className="ft-copy">© {new Date().getFullYear()} Actecal Private Limited. All rights reserved.</span>
+          <a href="mailto:sales@actecal.com" className="ft-email">
+            <Mail size={13} /> sales@actecal.com
           </a>
-
-          {/* right */}
           <div className="ft-bottom-right">
-            <span className="ft-status">
-              <span className="ft-status-dot" /> All systems operational
-            </span>
+            <span className="ft-status"><MapPin size={13} /> Engineered at altitude · Almora, Uttarakhand</span>
             <button className="ft-back-top" onClick={scrollToTop}>
               <ArrowUp size={13} /> Back to top
             </button>

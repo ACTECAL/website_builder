@@ -49,7 +49,7 @@ export class GeminiService {
     async analyzeLayout(blocks: any[]): Promise<string> {
         if (!this.apiKey) throw new Error("API Key is missing");
 
-        const prompt = `You are an Elite Web Design Critic for Nexora ERP. 
+        const prompt = `You are an Elite Web Design Critic for Actecal ERP. 
         Analyze the following layout blocks and provide 3 concise, constructive improvements for aesthetics and usability. 
         Focus on spacing, visual hierarchy, and the "Elite++" premium dark/glassmorphic aesthetic.
         

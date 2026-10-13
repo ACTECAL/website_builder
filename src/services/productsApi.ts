@@ -26,7 +26,6 @@ export const productsApi = {
           }
 
           const result = await response.json();
-          console.log("API Response:", result);
 
           // Handle both direct array and wrapped response formats
           if (Array.isArray(result)) {

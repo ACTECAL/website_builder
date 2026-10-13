@@ -36,7 +36,7 @@ export const Testimonials: React.FC<Props> = ({ items }) => {
             }}
           />
           <DrippingText 
-            text="Global leaders trust Nexora to power their next billion-dollar operations."
+            text="Global leaders trust Actecal to power their next billion-dollar operations."
             style={{ 
               fontSize: '1.25rem', 
               maxWidth: 720,

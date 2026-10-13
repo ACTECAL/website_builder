@@ -1,47 +1,27 @@
 import { useEffect } from "react";
 
+// Landing page for the ERP's Cognito logout: reads the non-HttpOnly `tenant` cookie set by erp-api
+// and sends the user back to their workspace. Never log cookies here; they can carry session data.
 const Logout = () => {
-useEffect(() => {
-  console.log("===== COOKIE DEBUG =====");
-  console.log("Current URL:", window.location.href);
-  console.log("Hostname:", window.location.hostname);
-  console.log("document.cookie:", document.cookie);
+  useEffect(() => {
+    const tenantCookie = document.cookie
+      .split(";")
+      .map((cookie) => cookie.trim())
+      .find((cookie) => cookie.startsWith("tenant="));
+    const tenantName = tenantCookie ? decodeURIComponent(tenantCookie.split("=")[1] || "") : "";
 
-  const cookies = document.cookie.split(";");
+    // Only a plain tenant code may become part of the redirect host.
+    if (!/^[a-z0-9-]+$/i.test(tenantName)) {
+      window.location.replace("/");
+      return;
+    }
 
-  console.log("Parsed Cookies:");
-  cookies.forEach((cookie) => {
-    console.log(cookie.trim());
-  });
-
-  const tenantCookie = cookies.find((cookie) =>
-    cookie.trim().startsWith("tenant=")
-  );
-
-  console.log("tenantCookie:", tenantCookie);
-
-  const tenantName = tenantCookie
-    ? tenantCookie.split("=")[1]
-    : null;
-
-  console.log("tenantName:", tenantName);
-
-  if (!tenantName) {
-    console.error("❌ Tenant cookie not found");
-    return;
-  }
-
-  const redirectUrl =
-    process.env.REACT_APP_ENV === "local"
-      ? "http://localhost:3000"
-      : `https://${tenantName}.erp.actecal.com`;
-
-  console.log("Redirecting to:", redirectUrl);
-
-  window.location.replace(redirectUrl);
-}, []);
-
-   
+    const redirectUrl =
+      process.env.REACT_APP_ENV === "local"
+        ? "http://localhost:3000"
+        : `https://${tenantName.toLowerCase()}.erp.actecal.com`;
+    window.location.replace(redirectUrl);
+  }, []);
 
   return (
     <div
@@ -58,4 +38,4 @@ useEffect(() => {
   );
 };
 
-export default Logout
+export default Logout;

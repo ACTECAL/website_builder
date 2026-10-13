@@ -9,27 +9,18 @@ import {
 
 export const Login: React.FC = () => {
   const navigate     = useNavigate();
-  const { signIn, signOut, isAuthenticated } = useAuth();
+  const { signIn, completeNewPassword } = useAuth();
 
   const [email,        setEmail]        = useState('');
   const [password,     setPassword]     = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error,        setError]        = useState<string | null>(null);
-
-  /* ── social login ── */
-  const handleSocialLogin = async (provider: string) => {
-    setError(null);
-    setIsSubmitting(true);
-    try {
-      // TODO: Implement AWS Cognito social login
-      setError(`${provider} login not yet implemented`);
-    } catch {
-      setError(`Failed to sign in with ${provider}`);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  // Accounts created during onboarding start with a temporary password, so the first sign-in
+  // must set a new one (Cognito CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED).
+  const [step,            setStep]            = useState<'signIn' | 'newPassword'>('signIn');
+  const [newPassword,     setNewPassword]     = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   /* ── email login ── */
   const onSubmit = async (e: React.FormEvent) => {
@@ -37,10 +28,17 @@ export const Login: React.FC = () => {
     setError(null);
     setIsSubmitting(true);
     try {
-      await signIn(email, password);
-      navigate('/');
+      const res = await signIn(email.trim(), password);
+      if (res?.isSignedIn) {
+        navigate('/');
+        return;
+      }
+      if (res?.nextStep?.signInStep === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') {
+        setStep('newPassword');
+        return;
+      }
+      setError('Your account needs an extra verification step. Please contact sales@actecal.com.');
     } catch (err: any) {
-      console.error('Login error:', err);
       if (err.name === 'UserNotFoundException') {
         setError('User not found. Please check your email.');
       } else if (err.name === 'NotAuthorizedException') {
@@ -50,6 +48,33 @@ export const Login: React.FC = () => {
       } else {
         setError(err.message || 'Login failed. Please try again.');
       }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  /* ── first sign-in: replace the temporary password ── */
+  const onSubmitNewPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (newPassword.length < 8) {
+      setError('Use at least 8 characters for your new password.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('The two passwords do not match.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await completeNewPassword(newPassword);
+      if (res?.isSignedIn) {
+        navigate('/');
+      } else {
+        setError('We could not finish signing you in. Please try again.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'We could not set your new password. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -78,24 +103,23 @@ export const Login: React.FC = () => {
                 <path d="M13 2L4 14h8l-1 8 9-12h-8l1-8z" fill="white" strokeWidth="1.5" strokeLinejoin="round"/>
               </svg>
             </div>
-            <span className="al-logo-name">Acteal</span>
+            <span className="al-logo-name">Actecal</span>
           </div>
 
           {/* Badge */}
           <div className="al-badge">
             <CheckCircle2 size={13} />
-            <span>Acteal Enterprise Platform</span>
+            <span>Actecal AI-First Cloud Platform</span>
           </div>
 
           {/* Headline */}
           <h2 className="al-sidebar-title">
-            Professional business management,{' '}
+            AI-first business management,{' '}
             <span className="al-sidebar-title-blue">simplified.</span>
           </h2>
 
           <p className="al-sidebar-desc">
-            One platform, all your business apps. Manage operations, teams,
-            and finances from a single secure URL.
+            One platform for operations, healthcare, finance and exams—with practical AI inside the workflows where your team needs it.
           </p>
 
           {/* Feature cards */}
@@ -112,9 +136,9 @@ export const Login: React.FC = () => {
 
           {/* Trusted by */}
           <div className="al-trusted">
-            <p className="al-trusted-lbl">Trusted by growing businesses worldwide</p>
+            <p className="al-trusted-lbl">Trusted by institutions and businesses</p>
             <div className="al-trusted-logos">
-              {['HealthPlus', 'NovaCorp', 'BioSynth', 'EduGroup'].map(n => (
+              {['G. B. Pant University', 'ValuEnable', 'Arohana', 'Garment Centre'].map(n => (
                 <span key={n} className="al-trusted-logo">{n}</span>
               ))}
             </div>
@@ -128,8 +152,12 @@ export const Login: React.FC = () => {
 
           {/* Header */}
           <div className="al-form-header">
-            <h1 className="al-title">Welcome back</h1>
-            <p className="al-subtitle">Enter your credentials to access your account</p>
+            <h1 className="al-title">{step === 'newPassword' ? 'Set a new password' : 'Welcome back'}</h1>
+            <p className="al-subtitle">
+              {step === 'newPassword'
+                ? 'Your account was created with a temporary password. Choose a new one to continue.'
+                : 'Enter your credentials to access your account'}
+            </p>
           </div>
 
           {/* Error */}
@@ -137,7 +165,43 @@ export const Login: React.FC = () => {
             <div className="al-error" role="alert">{error}</div>
           )}
 
+          {step === 'newPassword' && (
+            <form onSubmit={onSubmitNewPassword} className="al-form" noValidate>
+              <div className="al-field">
+                <label className="al-label" htmlFor="new-password">New password</label>
+                <input
+                  id="new-password"
+                  type="password"
+                  required
+                  className="al-input"
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+              <div className="al-field">
+                <label className="al-label" htmlFor="confirm-password">Confirm new password</label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  className="al-input"
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+              <button type="submit" className="al-primary-btn" disabled={isSubmitting}>
+                {isSubmitting
+                  ? <><span className="al-spinner" /> Saving…</>
+                  : <>Save password and sign in <ArrowRight size={15} /></>
+                }
+              </button>
+            </form>
+          )}
+
           {/* Email / password form */}
+          {step === 'signIn' && (
           <form onSubmit={onSubmit} className="al-form" noValidate>
             <div className="al-field">
               <label className="al-label" htmlFor="email">Email address</label>
@@ -154,7 +218,7 @@ export const Login: React.FC = () => {
             <div className="al-field">
               <div className="al-label-row">
                 <label className="al-label" htmlFor="password">Password</label>
-                <Link to="/forgot-password" className="al-forgot">Forgot password?</Link>
+                <Link to="/contact?interest=other" className="al-forgot">Forgot password?</Link>
               </div>
               <div className="al-input-wrap">
                 <input
@@ -185,6 +249,7 @@ export const Login: React.FC = () => {
               }
             </button>
           </form>
+          )}
 
           {/* Divider */}
           {/* <div className="al-divider"><span>or continue with</span></div> */}
@@ -221,8 +286,8 @@ export const Login: React.FC = () => {
 
           {/* Switch to signup */}
           <p className="al-switch">
-            Don't have an account?{' '}
-            <Link to="/signup" className="al-switch-link">Create one free</Link>
+            New to Actecal?{' '}
+            <Link to="/get-started" className="al-switch-link">Create your workspace</Link>
           </p>
 
         </div>

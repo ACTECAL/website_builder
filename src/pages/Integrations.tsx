@@ -54,7 +54,7 @@ const Integrations: React.FC = () => {
       <div className="legal-hero">
         <h1 className="legal-title">Seamless Integrations</h1>
         <p className="legal-subtitle">
-          Bring every tool into a single operating system. Nexora connects the apps your teams love with point-and-click simplicity and enterprise reliability.
+          Bring every tool into a single operating system. Actecal connects the apps your teams love with point-and-click simplicity and enterprise reliability.
         </p>
       </div>
 

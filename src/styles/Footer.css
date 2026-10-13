@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════
-   FOOTER.CSS  –  Acteal Figma design (white, clean)
+   FOOTER.CSS  –  Actecal Figma design (white, clean)
    All classes prefixed "ft-" to avoid conflicts
 ═══════════════════════════════════════════════════ */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -37,6 +37,12 @@
 .ft-logo {
   display: flex; align-items: center; gap: 10px;
   margin-bottom: 20px;
+}
+.ft-logo img {
+  display: block;
+  width: 246px;
+  max-width: 100%;
+  height: auto;
 }
 
 .ft-logo-icon {

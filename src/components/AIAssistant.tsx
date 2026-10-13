@@ -149,10 +149,17 @@ export const AIAssistant: React.FC = () => {
                           <ul>
                             {results.map((r, i) => (
                               <li key={i} className="ai-result-item">
-                                <Link to={r.doc.path} reloadDocument onClick={() => setOpen(false)}>
-                                  <div className="title">{r.doc.title}</div>
-                                  <div className="meta">{r.doc.category}</div>
-                                </Link>
+                                {/^https?:\/\//.test(r.doc.path) ? (
+                                  <a href={r.doc.path} onClick={() => setOpen(false)}>
+                                    <div className="title">{r.doc.title}</div>
+                                    <div className="meta">{r.doc.category}</div>
+                                  </a>
+                                ) : (
+                                  <Link to={r.doc.path} reloadDocument onClick={() => setOpen(false)}>
+                                    <div className="title">{r.doc.title}</div>
+                                    <div className="meta">{r.doc.category}</div>
+                                  </Link>
+                                )}
                               </li>
                             ))}
                           </ul>

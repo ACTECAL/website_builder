@@ -30,7 +30,7 @@ export const CookiePolicy: React.FC = () => {
     },
     {
       title: 'Contact Us',
-      content: 'If you require technical clarification regarding our advanced usage of cookies, please contact us securely at privacy@nexora.com.'
+      content: 'If you require technical clarification regarding our advanced usage of cookies, please contact us securely at sales@actecal.com.'
     }
   ];
 

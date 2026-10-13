@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Actecal</title>
+  <desc id="desc">Actecal A bridge mark</desc>
+  <rect width="1024" height="1024" rx="250" fill="#131022"/>
+  <path fill="#FE9B04" fill-rule="evenodd" d="M196 803 431 204h157l248 599H680l-47-117H391L345 803H196Zm237-260h151L508 353l-75 190Z"/>
+  <rect x="351" y="589" width="313" height="65" rx="32.5" fill="#fff"/>
+</svg>

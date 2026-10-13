@@ -41,7 +41,7 @@ export const BuilderLayout: React.FC = () => {
                     <div className="brand-icon-wrapper">
                         <span className="brand-icon-text">N</span>
                     </div>
-                    <div className="brand-title-text">Nexora Studio</div>
+                    <div className="brand-title-text">Actecal Studio</div>
                 </div>
 
                 {!isPreviewMode && (

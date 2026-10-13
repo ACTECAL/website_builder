@@ -30,7 +30,7 @@ export const PrivacyPolicy: React.FC = () => {
     },
     {
       title: 'Contact Us',
-      content: 'If you have any questions about this privacy policy or our data practices, please contact us at privacy@nexora.com or visit our Help Center for more information.'
+      content: 'If you have any questions about this privacy policy or our data practices, please contact us at sales@actecal.com or visit our Help Center for more information.'
     }
   ];
 
@@ -46,7 +46,7 @@ export const PrivacyPolicy: React.FC = () => {
 
         <div className="legal-glass-card legal-intro-card" style={{ animationDelay: '0.1s' }}>
           <p className="legal-text" style={{ fontSize: '1.15rem' }}>
-            Your privacy is of utmost importance to us. This Privacy Policy explains how Nexora collects, uses, and protects your personal information when you interface with our world-class services.
+            Your privacy is of utmost importance to us. This Privacy Policy explains how Actecal collects, uses, and protects your personal information when you interface with our world-class services.
           </p>
         </div>
 

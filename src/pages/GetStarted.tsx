@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import "../styles/GetStarted.css";
-import { getProducts, Product } from "../data/products";
+import { Product } from "../data/products";
 import { productsApi } from "../services/productsApi";
 import { BASE_URL } from "./Profile";
 
@@ -37,7 +37,6 @@ export const GetStarted: React.FC = () => {
     selectedProduct: selectedProductParam || "",
   });
 
-  console.log("selectedPlan",selectedPlan)
   // Find selected product from form state (reactive)
   const selectedProduct = products.find(
     (p) => p.name.toLowerCase() === formData.selectedProduct?.toLowerCase(),
@@ -65,8 +64,7 @@ export const GetStarted: React.FC = () => {
 
       if (response.ok) {
         const data = await response.json();
-        setSubscriptionPlans(data.data);
-        console.log('Available plans:', data.data);
+        setSubscriptionPlans(data.data || []);
       } else {
         console.error('Failed to fetch plans:', response.status, response.statusText);
       }
@@ -90,7 +88,6 @@ export const GetStarted: React.FC = () => {
 
       if (response.ok) {
         const data = await response.json();
-        console.log('Domain suggestions:', data.data);
         setDomainSuggestions(data.data);
         return data.data;
       } else {
@@ -107,7 +104,8 @@ export const GetStarted: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [erpResult, setErpResult] = useState<Record<string, boolean>>({});
+  // Address of the workspace created by this form, shown as a link in the success state.
+  const [workspaceUrl, setWorkspaceUrl] = useState<string | null>(null);
 
   // API Loading States
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -222,13 +220,20 @@ export const GetStarted: React.FC = () => {
 
   // Step 1 Validation
   const isStep1Valid = () => {
+    // tenant_be createErp requires email and domain; PayU checkout needs the phone number.
     return (
       formData.name.trim() &&
       formData.companyName.trim() &&
+      formData.contactEmail.trim() &&
+      formData.contactPhone.trim() &&
+      formData.domain.trim() &&
       formData.selectedProduct &&
       formData.modules.length > 0 &&
       !errors.name &&
       !errors.companyName &&
+      !errors.contactEmail &&
+      !errors.contactPhone &&
+      !errors.domain &&
       !errors.selectedProduct &&
       !errors.modules
     );
@@ -382,21 +387,42 @@ export const GetStarted: React.FC = () => {
       return;
     }
 
+    // The plan select starts on "basic" without firing onChange, so fall back to the matching plan.
+    const plan =
+      selectedPlan ||
+      subscriptionPlans.find((p: any) => p.name?.toLowerCase() === formData.subscription);
+    // The subdomain becomes the tenant code (database, SSM paths, hostname), so keep it strict.
+    const enteredDomain = formData.domain.trim().toLowerCase();
+    const subdomain = enteredDomain.split('.')[0];
+    const workspaceDomain = enteredDomain.includes('.') ? enteredDomain : `${subdomain}.erp.actecal.com`;
+    let validationError: string | null = null;
+    if (!plan) {
+      validationError = "Please choose a plan.";
+    } else if (!/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/.test(subdomain)) {
+      validationError =
+        "Choose a workspace address of 3 to 32 lowercase letters, numbers or hyphens, starting with a letter.";
+    }
+    if (validationError) {
+      setApiError(validationError);
+      setShowProcessingPopup(false);
+      setIsSubmitting(false);
+      setIsCreatingAccount(false);
+      return;
+    }
+
     const payload = {
       name: formData.name.trim(),
-      email: formData.contactEmail?.trim() || null,
+      email: formData.contactEmail.trim(),
       company_name: formData.companyName.trim(),
-      domain: formData.domain,
-      subdomain: formData.domain?.split('.')[0] || '', // Extract subdomain from full domain
+      domain: workspaceDomain,
+      subdomain,
       industry: selectedProductName,           // ← Direct aur safe
       product: selectedProductName,            // ← Extra safety (agar backend product field maangta hai)
       account_type: formData.accountType,
       subscription: formData.subscription,
       modules: formData.modules,
-      subscription_id: selectedPlan.id,
+      subscription_id: plan.id,
     };
-
-    console.log("🚀 Final Payload being sent:", payload);   // ← Ye line zaroori hai debugging ke liye
 
     // Handle demo account - create normally
     const response = await fetch(
@@ -421,11 +447,18 @@ export const GetStarted: React.FC = () => {
     setProcessingProgress(95);
     setStatusMessage("Finalizing Configuration...");
 
-    const result = await response.json();
-    setErpResult(result.data);
+    const result = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       let errorMsg = result.error || result.message || "Failed to create ERP";
+
+      // tenant_be answers a duplicate email with HTTP 500 and alreadyExists: true.
+      if (result.alreadyExists) {
+        const existingDomain = result.data?.domain;
+        errorMsg = `An account already exists for ${formData.contactEmail.trim()}.${
+          existingDomain ? ` Sign in to your workspace at https://${existingDomain}.` : ""
+        }`;
+      }
 
       if (result.error?.includes("Domain already taken") && result.suggestions) {
         errorMsg = `Domain already taken. Suggestions: ${result.suggestions.join(", ")}`;
@@ -441,42 +474,31 @@ export const GetStarted: React.FC = () => {
       return;
     }
 
-    // Success - ERP created successfully
+    // Success - the workspace exists. The success state stays open with a link, because a
+    // window.open() after these awaits would be blocked as a popup.
+    const created = result.data || {};
+    const createdDomain = created.domain || workspaceDomain;
+    setWorkspaceUrl(`https://${createdDomain}`);
     setProcessingProgress(100);
-    setStatusMessage("ERP Created Successfully!");
+    setStatusMessage(
+      `Your workspace is ready at ${createdDomain}. Sign-in details are sent to ${formData.contactEmail.trim()}.`
+    );
     setShowSuccessState(true);
-
-    const domain = result.data?.domain;
-    if (domain) {
-      setTimeout(() => window.open(`https://${domain}`, "_blank"), 1500);
-    }
-
-    setTimeout(() => {
-      setStatusMessage(
-        `Your ERP is ready! 🎉 Check your email (${formData.contactEmail}) for login details.`
-      );
-    }, 1000);
-
-    setTimeout(() => {
-      setShowProcessingPopup(false);
-      setIsSubmitting(false);
-      setIsCreatingAccount(false);
-      setShowSuccessState(false);
-      setProcessingProgress(0);
-    }, 1500);
+    setIsSubmitting(false);
+    setIsCreatingAccount(false);
 
     // Handle paid account - initiate payment after ERP creation
-    if (formData.accountType === "paid" && selectedPlan) {
-      console.log(selectedPlan.id)
+    if (formData.accountType === "paid" && plan) {
       try {
+        // Use the id from this response; React state set above is not visible until the next render.
         const paymentPayload = {
-          subscription_id: selectedPlan.id,
-          company_id: erpResult.erpId,
-          amount: parseFloat(selectedPlan.price),
-          customer_name: formData.name.trim() || "User",
-          customer_email: formData.contactEmail?.trim() || "",
-          customer_phone: formData.contactPhone || "9876543210",
-          product_info: `${selectedPlan.name} - ${selectedPlan.billing_cycle || 'Monthly'} Subscription`
+          subscription_id: plan.id,
+          company_id: created.erpId,
+          amount: parseFloat(plan.price),
+          customer_name: formData.name.trim(),
+          customer_email: formData.contactEmail.trim(),
+          customer_phone: formData.contactPhone.trim(),
+          product_info: `${plan.name} - ${plan.billing_cycle || 'Monthly'} Subscription`
         };
 
         const paymentResponse = await fetch(`${BASE_URL}/api/subscriptions/payu/create`, {
@@ -494,8 +516,6 @@ export const GetStarted: React.FC = () => {
         }
 
         const { payment_url, form_data } = paymentResult.data;
-
-        console.log("🚀 Sending to PayU:", form_data);
 
         // === Create & Submit Form to PayU ===
         const form = document.createElement('form');
@@ -661,7 +681,7 @@ export const GetStarted: React.FC = () => {
               >
                 <path d="m5 12 5 5L20 7" />
               </svg>
-              <span>Actyx Enterprise</span>
+              <span>Actecal Enterprise</span>
             </div>
 
             {/* Ambient Background Elements */}
@@ -823,6 +843,29 @@ export const GetStarted: React.FC = () => {
                       />
                       <label htmlFor="contactEmail" className="auth-label-max">
                         Company Email
+                      </label>
+                    </div>
+                    <div
+                      className="auth-input-group animate-slide-up"
+                      style={{ animationDelay: "0.25s" }}
+                      onMouseMove={handleInputMouseMove}
+                    >
+                      <i className="fa-solid fa-phone auth-input-icon"></i>
+                      <input
+                        id="contactPhone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        className={`auth-input-max with-icon ${getFieldError("contactPhone") ? "error" : ""}`}
+                        placeholder=" "
+                        value={formData.contactPhone}
+                        onChange={(e) =>
+                          handleInputChange("contactPhone", e.target.value)
+                        }
+                        onBlur={() => handleBlur("contactPhone")}
+                      />
+                      <label htmlFor="contactPhone" className="auth-label-max">
+                        Mobile Number
                       </label>
                     </div>
                   </div>
@@ -1229,8 +1272,33 @@ export const GetStarted: React.FC = () => {
                 <div className="success-checkmark-container">
                <i className="fa-solid fa-circle-check success-icon"></i>
                 </div>
-                <h2 className="success-title">ERP Created Successfully!</h2>
+                <h2 className="success-title">Your workspace is ready</h2>
                 <p className="success-subtitle">{statusMessage}</p>
+                {workspaceUrl && formData.accountType !== "paid" && (
+                  <a
+                    className="getstarted-btn-max"
+                    href={workspaceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ marginTop: 24, display: "inline-flex", textDecoration: "none" }}
+                  >
+                    Open your workspace
+                  </a>
+                )}
+                {formData.accountType === "paid" && (
+                  <p className="success-subtitle">Taking you to secure payment…</p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProcessingPopup(false);
+                    setShowSuccessState(false);
+                    setProcessingProgress(0);
+                  }}
+                  style={{ marginTop: 16, background: "none", border: 0, color: "inherit", textDecoration: "underline", cursor: "pointer" }}
+                >
+                  Close
+                </button>
               </div>
             )}
           </div>

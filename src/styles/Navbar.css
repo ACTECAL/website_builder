@@ -312,3 +312,13 @@
     100% { transform: scale(4); opacity: 0; }
 }
 
+
+/* Mobile menu: solid panel that scrolls on its own, so nothing behind shows through and the last button
+   is never cut off on short screens. */
+.mobile-menu {
+    background: #ffffff;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}

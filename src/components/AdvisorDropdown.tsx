@@ -40,18 +40,18 @@ export const AdvisorDropdown: React.FC<AdvisorDropdownProps> = ({ variant = 'def
 
             <div className={`advisor-dropdown-menu ${isOpen ? 'is-open' : ''}`}>
                 <Link
-                    to="/meet-an-advisor"
+                    to="/contact?interest=erp"
                     className="advisor-dropdown-item"
                     onClick={() => setIsOpen(false)}
                 >
-                    Demo with an Expert <span>(1-250 employees)</span>
+                    Book a product demo <span>ERP, HMS or Exam Proctor</span>
                 </Link>
                 <Link
-                    to="/implementation-services"
+                    to="/contact?interest=custom-software"
                     className="advisor-dropdown-item"
                     onClick={() => setIsOpen(false)}
                 >
-                    Project Assessment <span>(250+ employees)</span>
+                    Discuss a custom project <span>Web, mobile and AI builds</span>
                 </Link>
             </div>
         </div>

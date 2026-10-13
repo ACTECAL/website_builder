@@ -28,7 +28,7 @@ export const LearnMore: React.FC = () => {
   return (
     <main className="learn-more-page">
       <PageHero
-        title="Learn More About Nexora"
+        title="Learn More About Actecal"
         subtitle="Understand our platform's capabilities, architecture, and how it fits your business."
         imageUrl="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?q=80&w=1200&auto=format&fit=crop"
       />
@@ -50,8 +50,8 @@ export const LearnMore: React.FC = () => {
 
         {/* Why teams choose */}
         <div className="lm-section">
-          <div className="lm-section-badge"><i className="fa-solid fa-trophy" /> Why Nexora</div>
-          <h2 className="lm-section-title">Why teams choose Nexora</h2>
+          <div className="lm-section-badge"><i className="fa-solid fa-trophy" /> Why Actecal</div>
+          <h2 className="lm-section-title">Why teams choose Actecal</h2>
           <HandBullets items={[
             'Start small, grow fast: add apps as needs evolve',
             'Unified UX: one login, one data model, one experience',

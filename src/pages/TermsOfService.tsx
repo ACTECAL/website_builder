@@ -10,11 +10,11 @@ export const TermsOfService: React.FC = () => {
   const sections = [
     {
       title: 'Acceptance of Terms',
-      content: 'By accessing and using Nexora\'s services, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.'
+      content: 'By accessing and using Actecal\'s services, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.'
     },
     {
       title: 'Use License',
-      content: 'Permission is granted to temporarily download one copy of the materials on Nexora\'s website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not modify or copy the materials, use the materials for any commercial purpose or for any public display, attempt to reverse engineer any software contained on the website, or remove any copyright or other proprietary notations from the materials.'
+      content: 'Permission is granted to temporarily download one copy of the materials on Actecal\'s website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not modify or copy the materials, use the materials for any commercial purpose or for any public display, attempt to reverse engineer any software contained on the website, or remove any copyright or other proprietary notations from the materials.'
     },
     {
       title: 'User Accounts',
@@ -34,15 +34,15 @@ export const TermsOfService: React.FC = () => {
     },
     {
       title: 'Intellectual Property',
-      content: 'The service and its original content, features, and functionality are and will remain the exclusive property of Nexora and its licensors. The service is protected by copyright, trademark, and other laws.'
+      content: 'The service and its original content, features, and functionality are and will remain the exclusive property of Actecal and its licensors. The service is protected by copyright, trademark, and other laws.'
     },
     {
       title: 'Disclaimer',
-      content: 'The information on this platform is provided on an \'as is\' basis. Nexora makes no representations or warranties of any kind, express or implied, as to the operation of this site or the information, content, materials, or products included on this site.'
+      content: 'The information on this platform is provided on an \'as is\' basis. Actecal makes no representations or warranties of any kind, express or implied, as to the operation of this site or the information, content, materials, or products included on this site.'
     },
     {
       title: 'Limitation of Liability',
-      content: 'Nexora will not be liable for any damages of any kind arising from the use of this service, including but not limited to direct, indirect, incidental, punitive, and consequential damages.'
+      content: 'Actecal will not be liable for any damages of any kind arising from the use of this service, including but not limited to direct, indirect, incidental, punitive, and consequential damages.'
     },
     {
       title: 'Termination',
@@ -50,7 +50,7 @@ export const TermsOfService: React.FC = () => {
     },
     {
       title: 'Contact Information',
-      content: 'If you have any questions about these terms of service, please contact us at legal@nexora.com.'
+      content: 'If you have any questions about these terms of service, please contact us at sales@actecal.com.'
     }
   ];
 
@@ -61,12 +61,12 @@ export const TermsOfService: React.FC = () => {
           Terms of Service
         </h1>
         <p style={{ textAlign: 'center', color: '#94a3b8', fontSize: '1.2rem', marginBottom: '60px' }}>
-          Please read these terms carefully before accessing Nexora's Elite++ services.
+          Please read these terms carefully before accessing Actecal's Elite++ services.
         </p>
 
         <div className="legal-glass-card legal-intro-card" style={{ animationDelay: '0.1s' }}>
           <p className="legal-text" style={{ fontSize: '1.15rem' }}>
-            These terms of service govern your use of Nexora's platform. By accessing or utilizing our services, you strictly agree to be bound by these foundational terms.
+            These terms of service govern your use of Actecal's platform. By accessing or utilizing our services, you strictly agree to be bound by these foundational terms.
           </p>
         </div>
 
