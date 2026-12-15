@@ -1,59 +1,82 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUp, Github, HelpCircle, Linkedin, Mail, MapPin } from 'lucide-react';
 import '../styles/Footer.css';
 
 const Footer: React.FC = () => {
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
   return (
-    <footer className="footer">
-      {/* Community Section */}
-      <section className="footer-community-section">
-        <div className="footer-community-container">
-          <div className="footer-community-avatars">
-            <div className="footer-avatar-grid">
-              {[...Array(40)].map((_, index) => {
-                const hasImage = [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35].includes(index);
-                const avatarEmojis = [
-                  <i className="fa-solid fa-user" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-user" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-laptop-code" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-flask" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-paintbrush" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-chalkboard" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-user" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-user" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-laptop-code" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-flask" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-paintbrush" aria-hidden="true"></i>,
-                  <i className="fa-solid fa-stethoscope" aria-hidden="true"></i>
-                ];
-                return (
-                  <div key={index} className={`footer-avatar-item ${hasImage ? 'has-image' : ''}`}>
-                    {hasImage && (
-                      <div className="footer-avatar-placeholder">
-                        <span className="footer-avatar-emoji">{avatarEmojis[index % avatarEmojis.length]}</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+    <footer className="ft-footer">
+      <div className="ft-main">
+        <div className="ft-container">
+          <div className="ft-brand">
+            <div className="ft-logo">
+              <img src="/actecal-logo.svg" alt="Actecal — engineered at altitude" width="246" height="45" />
             </div>
-            <div className="footer-community-text">
-              <h2 className="footer-community-title">
-                Join <span className="footer-highlight-happy">15 million</span> users
-              </h2>
-              <p className="footer-community-subtitle">who grow their business with Nexora</p>
+            <p className="ft-brand-desc">
+              AI-first products and custom software for manufacturing, healthcare, fintech, insurtech and education, from Actecal Private Limited.
+            </p>
+            <div className="ft-socials">
+              <Link to="/help-center" className="ft-social-btn" aria-label="Help centre">
+                <HelpCircle size={16} />
+              </Link>
+              <a href="https://www.linkedin.com/company/actecal/" target="_blank" rel="noopener noreferrer" className="ft-social-btn" aria-label="Actecal on LinkedIn">
+                <Linkedin size={16} />
+              </a>
+              <a href="https://github.com/ACTECAL" target="_blank" rel="noopener noreferrer" className="ft-social-btn" aria-label="Actecal on GitHub">
+                <Github size={16} />
+              </a>
             </div>
           </div>
 
-          <div className="footer-testimonial-card">
-            <div className="footer-quote-icon"><i className="fa-solid fa-quote-left" aria-hidden="true"></i></div>
-            <div className="footer-testimonial-content">
-              <p className="footer-testimonial-text">
-                The processing time for accounting documents has been noticeably reduced, in certain cases even from 2 days to only 5 hours. As a result we can now focus on what matters: reporting and advising the client.
-              </p>
+          <div className="ft-cols">
+            <div className="ft-col">
+              <h4 className="ft-col-title">PLATFORM</h4>
+              <ul className="ft-col-links">
+                <li><Link to="/get-started">Get started</Link></li>
+                <li><a href="https://actecal.com/products">Products</a></li>
+                <li><Link to="/pricing">Pricing</Link></li>
+                <li><Link to="/security">Security</Link></li>
+              </ul>
+            </div>
+
+            <div className="ft-col">
+              <h4 className="ft-col-title">COMPANY</h4>
+              <ul className="ft-col-links">
+                <li><a href="https://actecal.com/about">About Actecal</a></li>
+                <li><a href="https://actecal.com/careers">Careers</a></li>
+                <li><a href="https://actecal.com/contact">Contact</a></li>
+                <li><a href="https://actecal.com">Corporate website</a></li>
+              </ul>
+            </div>
+
+            <div className="ft-col">
+              <h4 className="ft-col-title">LEGAL</h4>
+              <ul className="ft-col-links">
+                <li><a href="https://actecal.com/privacy-policy">Privacy policy</a></li>
+                <li><a href="https://actecal.com/terms-and-conditions">Terms and conditions</a></li>
+                <li><a href="https://actecal.com/refund-policy">Refund policy</a></li>
+              </ul>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+
+      <div className="ft-bottom">
+        <div className="ft-container ft-bottom-inner">
+          <span className="ft-copy">© {new Date().getFullYear()} Actecal Private Limited. All rights reserved.</span>
+          <a href="mailto:sales@actecal.com" className="ft-email">
+            <Mail size={13} /> sales@actecal.com
+          </a>
+          <div className="ft-bottom-right">
+            <span className="ft-status"><MapPin size={13} /> Engineered at altitude · Almora, Uttarakhand</span>
+            <button className="ft-back-top" onClick={scrollToTop}>
+              <ArrowUp size={13} /> Back to top
+            </button>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 };

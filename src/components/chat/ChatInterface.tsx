@@ -51,7 +51,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       {/* Chat header */}
       <div className="bg-indigo-600 text-white p-4 rounded-t-lg flex justify-between items-center">
         <h3 className="font-medium">
-          {selectedOption ? selectedOption.label : 'Chat with Nexora'}
+          {selectedOption ? selectedOption.label : 'Chat with Actecal'}
         </h3>
         <button
           onClick={onClose}

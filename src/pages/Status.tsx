@@ -147,7 +147,7 @@ export const Status: React.FC = () => {
   return (
     <SupportLayout
       title="System Status"
-      intro="Live view of service uptime, performance, and recent incident history across the BizSuite platform."
+      intro="Live view of service uptime, performance, and recent incident history across the Actecal platform."
     >
       <div style={{ display: 'grid', gap: 32 }}>
         <section style={summaryCardStyle}>
@@ -444,21 +444,6 @@ export const Status: React.FC = () => {
             >
               Contact support
             </Link>
-            <a
-              href="https://twitter.com/bizsuite"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                borderRadius: 999,
-                padding: '12px 28px',
-                border: '1px solid rgba(56, 189, 248, 0.45)',
-                color: '#0f172a',
-                textDecoration: 'none',
-                fontWeight: 600
-              }}
-            >
-              Follow on X
-            </a>
           </div>
         </section>
       </div>

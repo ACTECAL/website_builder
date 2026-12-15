@@ -1,207 +1,255 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import SupportLayout from '../components/SupportLayout';
-import { Link } from 'react-router-dom';
+import { INTERESTS, SALES_EMAIL, createIdempotencyKey, submitEnquiry } from '../services/enquiryApi';
+import '../styles/Contact.css';
+
+// Same enquiry API and payload as the actecal.com contact form (source: erp.actecal.com).
+// Links can pre-select a topic and plan: /contact?interest=erp&plan=enterprise.
+
+type Values = { name: string; email: string; phone: string; company: string; interest: string; message: string; website: string };
+type Field = Exclude<keyof Values, 'website'>;
+const EMPTY: Values = { name: '', email: '', phone: '', company: '', interest: '', message: '', website: '' };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^[+()\-\s0-9]{7,20}$/;
+const ADDRESS = 'Near G.I.C. Gate, Chaughanpata, Almora, Uttarakhand 263601, India';
+const MAP_QUERY = encodeURIComponent(`Actecal Private Limited, ${ADDRESS}`);
+
+function validate(values: Values): Partial<Record<Field, string>> {
+  const errors: Partial<Record<Field, string>> = {};
+  if (values.name.trim().length < 2) errors.name = 'Please enter your name.';
+  if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Please enter a valid email address.';
+  const phone = values.phone.trim();
+  if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, '').length < 7)) errors.phone = 'Please enter a valid phone number.';
+  const message = values.message.trim();
+  if (message.length < 10) errors.message = 'Please tell us a little about what you need (at least 10 characters).';
+  else if (message.length > 2000) errors.message = 'Please keep the message under 2,000 characters.';
+  return errors;
+}
+
+function mailtoHref(values: Values): string {
+  const interest = INTERESTS.find((item) => item.value === values.interest);
+  const subject = `Enquiry from erp.actecal.com${interest ? `: ${interest.label}` : ''}`;
+  const lines = [`Name: ${values.name}`, `Email: ${values.email}`];
+  if (values.phone) lines.push(`Phone: ${values.phone}`);
+  if (values.company) lines.push(`Company: ${values.company}`);
+  lines.push('', values.message);
+  return `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export const Contact: React.FC = () => {
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [isError, setIsError] = useState(false);
+  const { search } = useLocation();
+  const [values, setValues] = useState<Values>(EMPTY);
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [failedValues, setFailedValues] = useState<Values | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Kept after a failure, so retrying cannot create a duplicate enquiry.
+  const idempotencyKeyRef = useRef<string | null>(null);
 
-  const validateEmail = (email: string) => {
-    const trimmed = email.trim().toLowerCase();
-    const pattern = /^[^\s@]+@gmail\.com$/;
-    return pattern.test(trimmed);
-  };
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const interest = params.get('interest') || '';
+    const plan = (params.get('plan') || '').replace(/[^a-z0-9 -]/gi, '').slice(0, 30);
+    setValues((current) => ({
+      ...current,
+      interest: INTERESTS.some((item) => item.value === interest) ? interest : current.interest,
+      message: plan && !current.message ? `I'd like to discuss the ${plan} plan.` : current.message,
+    }));
+  }, [search]);
 
-  const handleSendMessage = () => {
-    const emailInput = document.getElementById('contact-email-input') as HTMLInputElement | null;
-    const emailValue = emailInput?.value ?? '';
-    if (!validateEmail(emailValue)) {
-      setIsError(true);
-      setStatusMessage('Invalid email.');
+  function update(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+    if (errors[name as Field]) {
+      setErrors((current) => {
+        const next = { ...current };
+        delete next[name as Field];
+        return next;
+      });
+    }
+  }
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const found = validate(values);
+    setErrors(found);
+    const firstInvalid = Object.keys(found)[0];
+    if (firstInvalid) {
+      (formRef.current?.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
       return;
     }
+    // A filled honeypot means a bot: show success without sending.
+    if (values.website) {
+      setStatus('sent');
+      return;
+    }
+    setStatus('sending');
+    const optional = (value: string) => (value.trim() ? value.trim() : undefined);
+    idempotencyKeyRef.current = idempotencyKeyRef.current || createIdempotencyKey();
+    try {
+      await submitEnquiry(
+        {
+          form_version: '1.0',
+          type: 'contact',
+          name: values.name.trim(),
+          email: values.email.trim(),
+          phone: optional(values.phone),
+          company: optional(values.company),
+          interest: optional(values.interest),
+          message: values.message.trim(),
+          page: '/contact',
+          source: 'erp.actecal.com',
+        },
+        idempotencyKeyRef.current,
+      );
+      idempotencyKeyRef.current = null;
+      setFailedValues(null);
+      setValues(EMPTY);
+      setStatus('sent');
+    } catch {
+      setFailedValues(values);
+      setStatus('failed');
+    }
+  }
 
-    setIsError(false);
-    setStatusMessage('Thank you for your feedback.');
-    window.location.href = `mailto:aarunim.nn.pant@gmail.com?subject=BizSuite%20Contact%20Request&body=${encodeURIComponent(`From: ${emailValue}`)}`;
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '14px 16px',
-    borderRadius: 14,
-    border: '1px solid rgba(249, 115, 22, 0.35)',
-    background: '#ffffff',
-    color: '#1f2937',
-    fontSize: '0.95rem',
-    outline: 'none',
-    boxShadow: '0 12px 24px rgba(249, 115, 22, 0.08)'
-  };
-
-  const cardStyle: React.CSSProperties = {
-    borderRadius: 26,
-    border: '1px solid rgba(251, 146, 60, 0.3)',
-    background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 247, 237, 0.92) 100%)',
-    padding: '30px 32px',
-    display: 'grid',
-    gap: 18,
-    boxShadow: '0 28px 60px rgba(249, 115, 22, 0.14)'
-  };
+  const fieldProps = (name: Field) => ({
+    id: `contact-${name}`,
+    name,
+    value: values[name],
+    onChange: update,
+    className: 'contact-input',
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `contact-${name}-error` : undefined,
+  });
+  const fieldError = (name: Field) =>
+    errors[name] ? (
+      <p id={`contact-${name}-error`} className="field-error">
+        {errors[name]}
+      </p>
+    ) : null;
 
   return (
     <SupportLayout
       title="Contact"
-      intro="Reach our customer success team, solution architects, or billing specialists. We respond to every request within one business day."
+      intro="Questions about plans, a demo with your own data, or a custom build: tell us what you need and the Actecal team will reply within one business day."
     >
-      <div
-        style={{
-          display: 'grid',
-          gap: 28,
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))'
-        }}
-      >
-        <form
-          style={{
-            display: 'grid',
-            gap: 20,
-            borderRadius: 30,
-            border: '1px solid rgba(251, 146, 60, 0.4)',
-            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 244, 229, 0.92) 100%)',
-            padding: '34px 36px',
-            boxShadow: '0 40px 85px rgba(249, 115, 22, 0.18)'
-          }}
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <div style={{ display: 'grid', gap: 10 }}>
-            <label style={{ fontWeight: 600, color: '#f97316', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Full name</label>
-            <input placeholder="Your name" required style={inputStyle} />
+      <div className="contact-grid">
+        <form ref={formRef} className="contact-form" onSubmit={onSubmit} noValidate>
+          <div className="form-row">
+            <div className="form-field-group">
+              <label htmlFor="contact-name" className="form-field-label">
+                Full name <span aria-hidden="true">*</span>
+              </label>
+              <input type="text" autoComplete="name" maxLength={100} aria-required="true" placeholder="Your name" {...fieldProps('name')} />
+              {fieldError('name')}
+            </div>
+            <div className="form-field-group">
+              <label htmlFor="contact-email" className="form-field-label">
+                Work email <span aria-hidden="true">*</span>
+              </label>
+              <input type="email" inputMode="email" autoComplete="email" maxLength={254} aria-required="true" placeholder="you@company.com" {...fieldProps('email')} />
+              {fieldError('email')}
+            </div>
           </div>
-          <div style={{ display: 'grid', gap: 10 }}>
-            <label style={{ fontWeight: 600, color: '#f97316', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Work email</label>
-            <input id="contact-email-input" placeholder="you@example.com" type="email" required style={inputStyle} />
+          <div className="form-row">
+            <div className="form-field-group">
+              <label htmlFor="contact-phone" className="form-field-label">
+                Phone
+              </label>
+              <input type="tel" inputMode="tel" autoComplete="tel" maxLength={20} placeholder="+91" {...fieldProps('phone')} />
+              {fieldError('phone')}
+            </div>
+            <div className="form-field-group">
+              <label htmlFor="contact-company" className="form-field-label">
+                Organisation
+              </label>
+              <input type="text" autoComplete="organization" maxLength={150} {...fieldProps('company')} />
+            </div>
           </div>
-          <div style={{ display: 'grid', gap: 10 }}>
-            <label style={{ fontWeight: 600, color: '#f97316', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>How can we help?</label>
-            <textarea
-              placeholder="Share a bit about your question or project"
-              rows={6}
-              style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }}
-            />
+          <div className="form-field-group">
+            <label htmlFor="contact-interest" className="form-field-label">
+              Interested in
+            </label>
+            <select {...fieldProps('interest')}>
+              <option value="">Choose a topic</option>
+              {INTERESTS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
           </div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              onClick={handleSendMessage}
-              style={{
-                border: 'none',
-                borderRadius: 999,
-                padding: '12px 28px',
-                background: '#f97316',
-                color: '#fff',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 18px 36px rgba(249, 115, 22, 0.28)'
-              }}
-            >
-              Send message
+          <div className="form-field-group">
+            <label htmlFor="contact-message" className="form-field-label">
+              How can we help? <span aria-hidden="true">*</span>
+            </label>
+            <textarea rows={6} maxLength={2000} aria-required="true" placeholder="Share a bit about your question or project" {...fieldProps('message')} className="contact-input contact-textarea" />
+            {fieldError('message')}
+          </div>
+          {/* Honeypot: hidden from people and assistive tech, filled in by bots. */}
+          <div className="contact-honeypot" aria-hidden="true">
+            <label htmlFor="contact-website">Website</label>
+            <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={update} />
+          </div>
+          <div className="form-actions">
+            <button type="submit" className="btn-send" disabled={status === 'sending'}>
+              {status === 'sending' ? 'Sending…' : 'Send message'}
             </button>
-            <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
-              We’ll follow up within 24 hours.
-            </span>
+            <span className="follow-up-text">We reply within one business day.</span>
           </div>
-          {statusMessage && (
-            <p
-              style={{
-                margin: '8px 0 0',
-                fontSize: '0.85rem',
-                color: isError ? '#dc2626' : '#16a34a'
-              }}
-            >
-              {statusMessage}
-            </p>
-          )}
+          <div aria-live="polite">
+            {status === 'sent' && <p className="status-message success">Thank you. Your message has reached our team, and we will get back to you soon.</p>}
+            {status === 'failed' && failedValues && (
+              <p className="status-message error">
+                We couldn’t send your message just now. Please try again, or{' '}
+                <a href={mailtoHref(failedValues)}>email it to {SALES_EMAIL}</a>.
+              </p>
+            )}
+          </div>
         </form>
 
-        <div style={{ display: 'grid', gap: 20 }}>
-          <div style={cardStyle}>
+        <div className="channels-column">
+          <div className="contact-card">
             <div>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                Contact channels
-              </p>
-              <h3 style={{ margin: '6px 0 0', fontSize: '1.25rem', color: '#1f2937' }}>We’d love to connect</h3>
+              <p className="card-header-label">Contact channels</p>
+              <h3 className="card-title">Talk to the Actecal team</h3>
             </div>
-            <div style={{ display: 'grid', gap: 12 }}>
-              {[
-                {
-                  label: 'Email',
-                  value: 'hello@bizsuite.app'
-                },
-                {
-                  label: 'Phone',
-                  value: '+1 (415) 555-2789'
-                },
-                {
-                  label: 'HQ',
-                  value: '123 Market Street, San Francisco, CA'
-                }
-              ].map((item) => (
-                <div key={item.label} style={{ display: 'grid', gap: 4 }}>
-                  <span style={{ fontSize: '0.8rem', color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                    {item.label}
-                  </span>
-                  <strong style={{ color: '#1f2937', fontSize: '1.05rem' }}>{item.value}</strong>
-                </div>
-              ))}
+            <div className="channels-list">
+              <div className="channel-item">
+                <span className="channel-label">Email</span>
+                <a className="channel-value" href={`mailto:${SALES_EMAIL}`}>
+                  {SALES_EMAIL}
+                </a>
+              </div>
+              <div className="channel-item">
+                <span className="channel-label">Phone</span>
+                <a className="channel-value" href="tel:+919833463186">
+                  +91 98334 63186
+                </a>
+              </div>
+              <div className="channel-item">
+                <span className="channel-label">Office</span>
+                <strong className="channel-value">Actecal Private Limited, {ADDRESS}</strong>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Link
-                to="/status"
-                style={{
-                  borderRadius: 999,
-                  padding: '10px 20px',
-                  border: '1px solid rgba(249, 115, 22, 0.45)',
-                  color: '#f97316',
-                  textDecoration: 'none',
-                  fontWeight: 600
-                }}
-              >
-                View system status
-              </Link>
-              <a
-                href="https://cal.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  borderRadius: 999,
-                  padding: '10px 20px',
-                  border: '1px solid rgba(34, 197, 94, 0.35)',
-                  color: '#16a34a',
-                  textDecoration: 'none',
-                  fontWeight: 600
-                }}
-              >
-                Book a demo
+            <div className="card-actions">
+              <a href="https://actecal.com/products" className="btn-outline btn-outline-orange">
+                Explore products
+              </a>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`} target="_blank" rel="noopener noreferrer" className="btn-outline btn-outline-green">
+                Get directions
               </a>
             </div>
           </div>
 
-          <div
-            style={{
-              borderRadius: 26,
-              overflow: 'hidden',
-              border: '1px solid rgba(251, 146, 60, 0.25)',
-              background: '#fff',
-              boxShadow: '0 24px 50px rgba(249, 115, 22, 0.12)'
-            }}
-          >
+          <div className="map-container">
             <iframe
-              title="map"
-              src="https://maps.google.com/maps?q=29.5892407,79.646666&t=k&z=13&ie=UTF8&iwloc=&output=embed"
+              title="Actecal office in Almora on Google Maps"
+              src={`https://maps.google.com/maps?q=${MAP_QUERY}&z=15&ie=UTF8&iwloc=&output=embed`}
               width="100%"
               height="320"
-              style={{ border: 0, display: 'block' }}
+              className="map-iframe"
               loading="lazy"
             />
           </div>
@@ -210,5 +258,3 @@ export const Contact: React.FC = () => {
     </SupportLayout>
   );
 };
-
-

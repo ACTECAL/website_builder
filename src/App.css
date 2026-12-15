@@ -1,5 +1,12 @@
 .App {
   text-align: center;
+  min-height: 100vh;
+  animation: morphicEntry 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes morphicEntry {
+  0% { opacity: 0; transform: scale(1.02); filter: blur(10px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
 .App-logo {
@@ -59,4 +66,108 @@
 .hover-bounce:hover {
   transform: translateY(-2px) scale(1.01);
   filter: drop-shadow(0 6px 16px rgba(0,0,0,0.12));
+}
+
+/* =========================================================================
+   EliteLoader Fullscreen Transition
+   ========================================================================= */
+/* ═══════════════════════════════════════════════════
+   ELITELOADER.CSS  –  Actecal Light Theme
+   Prefix: el-
+═══════════════════════════════════════════════════ */
+
+/* Full-screen overlay — white, not dark */
+.el-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+/* Center box */
+.el-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── Spinner wrapper ───────────────────────────── */
+.el-spinner-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 24px;
+}
+
+/* Rotating ring */
+.el-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid #e2e8f0;         /* light grey track */
+  border-top-color: #2563eb;           /* Actecal blue */
+  animation: elSpin 0.9s linear infinite;
+}
+
+/* Logo icon in center */
+.el-logo-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  background: #2563eb;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Label ─────────────────────────────────────── */
+.el-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+  animation: elPulse 2s ease-in-out infinite;
+}
+
+/* ── Progress bar ──────────────────────────────── */
+.el-track {
+  width: 120px;
+  height: 3px;
+  background: #e2e8f0;
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.el-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 100px;
+  animation: elProgress 1.8s ease-in-out infinite;
+}
+
+/* ── Animations ────────────────────────────────── */
+@keyframes elSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes elPulse {
+  0%, 100% { opacity: 0.45; }
+  50%       { opacity: 1; }
+}
+
+@keyframes elProgress {
+  0%   { width: 0%;   margin-left: 0; }
+  50%  { width: 70%;  margin-left: 0; }
+  100% { width: 0%;   margin-left: 100%; }
 }

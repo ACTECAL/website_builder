@@ -1,656 +1,591 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import Footer from "../components/Footer";
 import "../styles/Home.css";
-import { Boxes, Globe, GraduationCap, ShoppingCart, Users } from "lucide-react";
-import { PRODUCTS } from "../data/products";
-
-const Typewriter: React.FC<{
-  text: string;
-  speed?: number;
-  className?: string;
-}> = ({ text, speed = 60, className }) => {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (index < text.length) {
-      const t = setTimeout(() => setIndex((v) => v + 1), speed);
-      return () => clearTimeout(t);
-    }
-  }, [index, text, speed]);
-  return (
-    <span className={className ? className + " typewriter" : "typewriter"}>
-      {text.slice(0, index)}
-      <span className="caret" aria-hidden="true"></span>
-    </span>
-  );
-};
-
-const apps = [
-  {
-    name: "Website",
-    // icon: <i className="fa-solid fa-globe" aria-hidden="true"></i>,
-    icon: <Globe />,
-    color: "#0984E3",
-  },
-  {
-    name: "Purchase",
-    // icon: <i className="fa-solid fa-cart-shopping" aria-hidden="true"></i>,
-    icon: <ShoppingCart />,
-    color: "#00B894",
-  },
-  {
-    name: "Inventory",
-    // icon: <i className="fa-solid fa-box" aria-hidden="true"></i>,
-    icon: <Boxes />,
-    color: "#E17055",
-  },
-  {
-    name: "HR",
-    // icon: <i className="fa-solid fa-user" aria-hidden="true"></i>,
-    icon: <Users />,
-    color: "#A29BFE",
-  },
-  {
-    name: "Exam",
-    icon: <GraduationCap />,
-    color: "#6C5CE7",
-  },
-  // {
-  //   name: "Accounting",
-  //   icon: <i className="fa-solid fa-coins" aria-hidden="true"></i>,
-  //   color: "#FF6B6B",
-  // },
-  // {
-  //   name: "Knowledge",
-  //   icon: <i className="fa-solid fa-book" aria-hidden="true"></i>,
-  //   color: "#4ECDC4",
-  // },
-  // {
-  //   name: "Sign",
-  //   icon: <i className="fa-solid fa-pen" aria-hidden="true"></i>,
-  //   color: "#45B7D1",
-  // },
-  // {
-  //   name: "CRM",
-  //   icon: <i className="fa-solid fa-users" aria-hidden="true"></i>,
-  //   color: "#96CEB4",
-  // },
-  // {
-  //   name: "Studio",
-  //   icon: <i className="fa-solid fa-palette" aria-hidden="true"></i>,
-  //   color: "#FFEAA7",
-  // },
-  // {
-  //   name: "Subscriptions",
-  //   icon: <i className="fa-solid fa-arrows-rotate" aria-hidden="true"></i>,
-  //   color: "#DFE6E9",
-  // },
-  // {
-  //   name: "Rental",
-  //   icon: <i className="fa-solid fa-key" aria-hidden="true"></i>,
-  //   color: "#74B9FF",
-  // },
-  // {
-  //   name: "Point of Sale",
-  //   icon: <i className="fa-solid fa-store" aria-hidden="true"></i>,
-  //   color: "#A29BFE",
-  // },
-  // {
-  //   name: "Discuss",
-  //   icon: <i className="fa-solid fa-comments" aria-hidden="true"></i>,
-  //   color: "#FD79A8",
-  // },
-  // {
-  //   name: "Documents",
-  //   icon: <i className="fa-regular fa-file-lines" aria-hidden="true"></i>,
-  //   color: "#FDCB6E",
-  // },
-  // {
-  //   name: "Project",
-  //   icon: <i className="fa-solid fa-chart-column" aria-hidden="true"></i>,
-  //   color: "#6C5CE7",
-  // },
-  // {
-  //   name: "Timesheets",
-  //   icon: <i className="fa-solid fa-stopwatch" aria-hidden="true"></i>,
-  //   color: "#0984E3",
-  // },
-  // {
-  //   name: "Field Service",
-  //   icon: <i className="fa-solid fa-bolt" aria-hidden="true"></i>,
-  //   color: "#E17055",
-  // },
-  // {
-  //   name: "Planning",
-  //   icon: <i className="fa-solid fa-calendar-days" aria-hidden="true"></i>,
-  //   color: "#00B894",
-  // },
-  // {
-  //   name: "Helpdesk",
-  //   icon: <i className="fa-solid fa-headphones" aria-hidden="true"></i>,
-  //   color: "#00CEC9",
-  // },
-
-  // {
-  //   name: "Social Marketing",
-  //   icon: <i className="fa-solid fa-heart" aria-hidden="true"></i>,
-  //   color: "#FD79A8",
-  // },
-  // {
-  //   name: "Email Marketing",
-  //   icon: <i className="fa-solid fa-envelope" aria-hidden="true"></i>,
-  //   color: "#6C5CE7",
-  // },
-
-  // {
-  //   name: "Manufacturing",
-  //   icon: <i className="fa-solid fa-industry" aria-hidden="true"></i>,
-  //   color: "#00CEC9",
-  // },
-  // {
-  //   name: "Sales",
-  //   icon: <i className="fa-solid fa-chart-line" aria-hidden="true"></i>,
-  //   color: "#FDCB6E",
-  // },
-
-  // {
-  //   name: "Dashboard",
-  //   icon: <i className="fa-solid fa-gauge" aria-hidden="true"></i>,
-  //   color: "#74B9FF",
-  // },
-];
-
-const features = [
-  {
-    icon: <i className="fa-solid fa-chart-column" aria-hidden="true"></i>,
-    title: "Analytics",
-    description: "Get detailed insights and analytics for your business.",
-  },
-  {
-    icon: <i className="fa-solid fa-bolt" aria-hidden="true"></i>,
-    title: "Performance",
-    description: "Lightning fast performance for all your business needs.",
-  },
-  {
-    icon: <i className="fa-solid fa-lock" aria-hidden="true"></i>,
-    title: "Security",
-    description: "Enterprise-grade security to protect your data.",
-  },
-  {
-    icon: <i className="fa-solid fa-arrows-rotate" aria-hidden="true"></i>,
-    title: "Integration",
-    description: "Seamlessly integrate with your favorite tools.",
-  },
-];
-
-const techPlatforms = [
-  {
-    name: "Shop Floor",
-    image: <i className="fa-solid fa-industry" aria-hidden="true"></i>,
-    description: "Manage your shop floor operations",
-  },
-
-  {
-    name: "Expenses",
-    image: <i className="fa-solid fa-credit-card" aria-hidden="true"></i>,
-    description: "Track and manage expenses",
-  },
-  {
-    name: "Point of Sale",
-    image: <i className="fa-solid fa-cart-shopping" aria-hidden="true"></i>,
-    description: "Complete POS solution",
-  },
-  {
-    name: "IoT",
-    image: <i className="fa-solid fa-satellite" aria-hidden="true"></i>,
-    description: "IoT device integration",
-  },
-  {
-    name: "Kiosk",
-    image: <i className="fa-solid fa-desktop" aria-hidden="true"></i>,
-    description: "Self-service kiosk",
-  },
-  {
-    name: "Barcode Scanner",
-    image: (
-      <i className="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
-    ),
-    description: "Mobile scanning solution",
-  },
-];
+import { appModules } from "../data/appModules";
+import { Product } from "../data/products";
+import { productsApi } from "../services/productsApi";
+import { AdvisorDropdown } from '../components/AdvisorDropdown';
+import {
+  Cpu,
+  ShoppingCart,
+  Users,
+  Activity,
+  ArrowRight,
+  MousePointer2,
+  Mail,
+  CheckCircle2,
+  XCircle,
+  ShieldCheck,
+  Zap,
+  Layers,
+  TrendingUp,
+  Monitor,
+  Box,
+  Headphones,
+  Link2,
+  Lock,
+  Settings2,
+  Star,
+} from "lucide-react";
+import { BASE_URL } from "./Profile";
 
 const Home: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<
-    "Dashboard" | "Analytics" | "Reports"
-  >("Dashboard");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+const [plans, setPlans] = useState<any[]>([]);
+const [plansLoading, setPlansLoading] = useState<boolean>(true);
+const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
 
-  const chartSeries: Record<string, number[]> = {
-    Dashboard: [10, 22, 18, 34, 28, 36, 31, 42, 38, 46, 52, 60],
-    Analytics: [8, 12, 9, 18, 16, 22, 19, 24, 21, 27, 26, 32],
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setProductsLoading(true);
+        const fetchedProducts = await productsApi.getCachedProducts();
+        setProducts(fetchedProducts);
+      } catch (error) {
+        console.error('Failed to load products:', error);
+      } finally {
+        setProductsLoading(false);
+      }
+    };
+    loadProducts();
+  }, []);
+
+useEffect(() => {
+  const loadPlans = async () => {
+    try {
+      setPlansLoading(true);
+
+      const response = await fetch(
+        `${BASE_URL}/api/subscriptions/plans`
+      );
+      const result = await response.json();
+
+      if (result.success) {
+        const formattedPlans = result.data.map((plan: any) => {
+          let parsedFeatures = {};
+
+          try {
+            parsedFeatures = plan.features
+              ? JSON.parse(plan.features)
+              : {};
+          } catch (e) {
+            console.error("Feature parse error:", e);
+          }
+
+          return {
+            ...plan,
+            features: parsedFeatures,
+          };
+        });
+
+        setPlans(formattedPlans);
+      }
+    } catch (error) {
+      console.error("Failed to load plans:", error);
+    } finally {
+      setPlansLoading(false);
+    }
   };
 
-  const data = chartSeries[activeTab] || chartSeries["Dashboard"];
-  const max = Math.max(...data) || 1;
-  const xStep = 100 / (data.length - 1);
-  const pointsAttr = data
-    .map((y, i) => {
-      const x = i * xStep;
-      const yScaled = 100 - ((y / max) * 80 + 10);
-      return `${x},${yScaled}`;
-    })
-    .join(" ");
+  loadPlans();
+}, []);
+  const getProductIconColor = (productName: string) => {
+    const colors: Record<string, string> = {
+      'ERP':           '#2563eb',
+      'Exam':          '#14b8a6',
+      'Account':       '#10b981',
+      'Website':       '#f97316',
+      'CRM':           '#ef4444',
+      'HR':            '#ec4899',
+      'Inventory':     '#8b5cf6',
+      'Manufacturing': '#f59e0b',
+    };
+    for (const key of Object.keys(colors)) {
+      if (productName.toLowerCase().includes(key.toLowerCase())) return colors[key];
+    }
+    return '#2563eb';
+  };
 
+  const getProductIconBg = (productName: string) => {
+    const bgs: Record<string, string> = {
+      'ERP':           '#eff6ff',
+      'Exam':          '#f0fdfa',
+      'Account':       '#f0fdf4',
+      'Website':       '#fff7ed',
+      'CRM':           '#fef2f2',
+      'HR':            '#fdf2f8',
+      'Inventory':     '#faf5ff',
+      'Manufacturing': '#fffbeb',
+    };
+    for (const key of Object.keys(bgs)) {
+      if (productName.toLowerCase().includes(key.toLowerCase())) return bgs[key];
+    }
+    return '#eff6ff';
+  };
+
+  const getProductIcon = (productName: string) => {
+    const icons: Record<string, React.ReactNode> = {
+      'ERP':           <Monitor size={22} />,
+      'Exam':          <ShieldCheck size={22} />,
+      'Account':       <Activity size={22} />,
+      'Website':       <Box size={22} />,
+      'CRM':           <Users size={22} />,
+      'HR':            <ShieldCheck size={22} />,
+      'Inventory':     <Box size={22} />,
+      'Manufacturing': <Cpu size={22} />,
+    };
+    for (const key of Object.keys(icons)) {
+      if (productName.toLowerCase().includes(key.toLowerCase())) return icons[key];
+    }
+    return <Box size={22} />;
+  };
+
+  const whyFeatures = [
+    {
+      icon: <Link2 size={22} />,
+      iconBg: '#eff6ff',
+      iconColor: '#2563eb',
+      title: 'Single URL, Multiple Apps',
+      desc: 'Access all your business tools from one domain. Centralized management means faster onboarding, unified SSO, and a simpler IT footprint.',
+      bullets: ['Unified login across all apps', 'Centralized user management', 'Single billing & subscription'],
+    },
+    {
+      icon: <Lock size={22} />,
+      iconBg: '#f0fdf4',
+      iconColor: '#10b981',
+      title: 'Secure & Isolated',
+      desc: "Each environment gets its own dedicated database. Your data is never co-mingled with other tenants — enterprise-grade isolation by default.",
+      bullets: ['Dedicated database per tenant', 'End-to-end encryption at rest', 'GDPR & HIPAA compliance ready'],
+    },
+    {
+      icon: <Settings2 size={22} />,
+      iconBg: '#faf5ff',
+      iconColor: '#8b5cf6',
+      title: 'Fully Customizable',
+      desc: 'Tailor every module to your specific workflows. Custom fields, reports, automations, and role-based access — no code required.',
+      bullets: ['Custom fields & views', 'Drag-and-drop automation builder', 'Role-based access control'],
+    },
+  ];
+
+  const testimonials = [
+    {
+      initials: 'JD',
+      text: '"This platform transformed how we manage our entire business. The integration is seamless and the support is incredible."',
+      name: 'John Davidson',
+      role: 'CEO, TechCorp',
+      stars: 5,
+    },
+    {
+      initials: 'SM',
+      text: '"The best investment we made for our business. Everything works perfectly together and our efficiency has increased by 40%."',
+      name: 'Sarah Martinez',
+      role: 'Operations Manager, Global Inc',
+      stars: 5,
+    },
+    {
+      initials: 'MC',
+      text: '"Finally, a solution that understands our needs. The customization options are endless and the user interface is intuitive."',
+      name: 'Michael Chen',
+      role: 'Founder, StartupHub',
+      stars: 4,
+    },
+  ];
+
+  const faqs = [
+    { q: 'How long does setup take?', a: 'Setup typically takes less than 30 minutes. Our guided onboarding process walks you through every step, and our support team is available to help if needed.' },
+    { q: 'Can I customize the platform?', a: 'Yes! Our platform is highly customizable. You can tailor workflows, create custom fields, design dashboards, and integrate with your existing tools.' },
+    { q: 'Is my data secure?', a: 'Absolutely. We use bank-level encryption, regular security audits, and comply with all major data protection regulations including GDPR and SOC 2.' },
+    { q: 'What about customer support?', a: 'We offer 24/7 support via chat, email, and phone. Our response time is under 2 hours, and we have a comprehensive knowledge base and video tutorials.' },
+    { q: 'Can I integrate with other tools?', a: 'Yes! We integrate with 100+ popular tools including Slack, Google Workspace, Microsoft 365, QuickBooks, and more. We also offer a robust API for custom integrations.' },
+    { q: 'Is there a free trial?', a: 'Yes! We offer a 14-day free trial with full access to all features. No credit card required. You can also start with our free forever plan for small teams.' },
+  ];
+const getFeatureList = (plan: any) => {
+  const f = plan.features || {};
+
+  return [
+    f.modules ? `Modules: ${f.modules.join(", ")}` : null,
+    f.support ? `Support: ${f.support}` : null,
+    f.storage ? `Storage: ${f.storage}` : null,
+    plan.max_users === -1
+      ? "Unlimited users"
+      : `Up to ${plan.max_users} users`,
+    plan.max_devices === -1
+      ? "Unlimited devices"
+      : `Up to ${plan.max_devices} devices`,
+  ].filter(Boolean);
+};
   return (
     <div className="home-container">
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="hero-content">
-          <h1 className="hero-title-animated">
-            <Typewriter text="Business Solutions Made Simple" speed={35} />
-          </h1>
-          <p className="hero-subtitle">
-            <Typewriter
-              text="Streamline your operations with our powerful suite of business tools designed for modern enterprises."
-              speed={16}
-            />
-          </p>
-          <div className="hero-cta">
-            <Link
-              to="/choose-apps"
-              className="btn btn-primary btn-large"
-              style={{
-                background: "linear-gradient(180deg, #f97316 0%, #ea580c 100%)",
-                color: "#fff",
-                border: "none",
-                boxShadow: "0 12px 24px rgba(234, 88, 12, 0.25)",
-                borderRadius: 10,
-              }}
-            >
-              Get Started
-            </Link>
-            <Link
-              to="/learn-more"
-              className="btn btn-outline btn-large"
-              style={{
-                background: "#ffffff",
-                borderColor: "#e5e7eb",
-                color: "#1f2937",
-                borderRadius: 10,
-                boxShadow: "0 8px 20px rgba(0,0,0,0.04)",
-              }}
-            >
-              Learn More
-            </Link>
+
+      {/* ── HERO ───────────────────────────────────────────────── */}
+      <section className="h-hero">
+        <div className="h-container h-hero-inner">
+          <div className="h-hero-badge">
+            <span className="h-badge-dot" />
+            Cloud-native · Compliance-ready · Human-in-the-loop
           </div>
-        </div>
-        <div className="hero-image">
-          <Link to="/" style={{ display: "block" }}>
-            <div className="dashboard-preview hero-float">
-              {/* Placeholder for dashboard image */}
-              <div className="dashboard-placeholder">
-                <div className="dashboard-header">
-                  <div className="dashboard-tabs">
-                    <span
-                      className={`tab ${
-                        activeTab === "Dashboard" ? "active" : ""
-                      }`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setActiveTab("Dashboard");
-                      }}
-                    >
-                      Dashboard
-                    </span>
-                    <span
-                      className={`tab ${
-                        activeTab === "Analytics" ? "active" : ""
-                      }`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setActiveTab("Analytics");
-                      }}
-                    >
-                      Analytics
-                    </span>
-                    <span
-                      className={`tab ${
-                        activeTab === "Reports" ? "active" : ""
-                      }`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setActiveTab("Reports");
-                      }}
-                    >
-                      Reports
-                    </span>
-                  </div>
-                </div>
-                <div className="dashboard-content">
-                  {activeTab !== "Reports" ? (
-                    <>
-                      <div className="metric-cards">
-                        {activeTab === "Dashboard" ? (
-                          <>
-                            <div className="metric-card">
-                              <div className="metric-value">1,240</div>
-                              <div className="metric-label">Active Users</div>
-                            </div>
-                            <div className="metric-card">
-                              <div className="metric-value">89%</div>
-                              <div className="metric-label">Uptime</div>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="metric-card">
-                              <div className="metric-value">3.7k</div>
-                              <div className="metric-label">Visitors</div>
-                            </div>
-                            <div className="metric-card">
-                              <div className="metric-value">24%</div>
-                              <div className="metric-label">Conversion</div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      <div className="chart-placeholder">
-                        <div className="chart-line"></div>
-                        <svg
-                          viewBox="0 0 100 100"
-                          preserveAspectRatio="none"
-                          style={{ position: "absolute", inset: 0, zIndex: 1 }}
-                        >
-                          <defs>
-                            <linearGradient
-                              id="lineFill"
-                              x1="0"
-                              y1="0"
-                              x2="0"
-                              y2="1"
-                            >
-                              <stop
-                                offset="0%"
-                                stopColor="var(--primary-color)"
-                                stopOpacity="0.35"
-                              />
-                              <stop
-                                offset="100%"
-                                stopColor="var(--primary-color)"
-                                stopOpacity="0"
-                              />
-                            </linearGradient>
-                          </defs>
-                          <polyline
-                            points={pointsAttr}
-                            fill="none"
-                            stroke="var(--primary-color)"
-                            strokeWidth="2"
-                            strokeLinejoin="round"
-                            strokeLinecap="round"
-                          />
-                          <polygon
-                            points={`0,100 ${pointsAttr} 100,100`}
-                            fill="url(#lineFill)"
-                          />
-                        </svg>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="report-card">
-                      <span className="report-status">Reports</span>
-                      <h3>Monthly report</h3>
-                      <p>Your performance report is ready to download</p>
-                      <a
-                        href="reports/monthly-report.pdf"
-                        target="_blank"
-                        className="btn btn-primary report-download"
-                        download
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <i className="fa fa-download" aria-hidden="true" />
-                        <span>Download PDF</span>
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </div>
+
+          <h1 className="h-hero-title">
+            One Platform.<br />
+            <span className="h-hero-title-blue">AI in Every Workflow.</span>
+          </h1>
+
+          <p className="h-hero-desc">
+            Choose ERP, HMS or Exam Proctor, add only the modules you need,
+            and launch your organisation's workspace from one secure URL.
+          </p>
+
+          <div className="h-hero-actions">
+            <Link to="/get-started" className="h-btn h-btn-blue">
+              <Zap size={16} /> Get Started
+            </Link>
+            <a href="#apps" className="h-btn h-btn-ghost">
+              Explore products
+            </a>
+          </div>
+
+          {/* Platform proof points: factual labels, not unverified usage or uptime claims. */}
+          <div className="h-hero-stats">
+            <div className="h-stat">
+              <span className="h-stat-num">AI-first</span>
+              <span className="h-stat-lbl">Built into workflows</span>
             </div>
-          </Link>
+            <div className="h-stat-divider" />
+            <div className="h-stat">
+              <span className="h-stat-num">One URL</span>
+              <span className="h-stat-lbl">Your workspace</span>
+            </div>
+            <div className="h-stat-divider" />
+            <div className="h-stat">
+              <span className="h-stat-num">Modular</span>
+              <span className="h-stat-lbl">Choose what you need</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Apps Grid Section */}
-      {/* <section className="apps-section">
-        <div className="apps-container">
-          <div className="apps-grid">
-            {apps.map((app, index) => (
-              <div key={index} className="app-card">
-                <div
-                  className="app-icon-wrapper"
-                  // style={{ backgroundColor: app.color }}
-                >
-                  <span className="app-icon" style={{ color: app.color }}>
-                    {app.icon}
-                  </span>
+      {/* ── PRODUCTS ────────────────────────── */}
+      <section className="h-apps" id="apps">
+        <div className="h-container">
+          <div className="h-section-hdr">
+            <p className="h-section-label">PRODUCTS</p>
+            <h2 className="h-section-title">Pick a product. Add the modules you need.</h2>
+            <p className="h-section-sub">
+              Powerful apps, one unified platform. Deploy what you need, when you need it.
+            </p>
+          </div>
+
+          {productsLoading ? (
+            <div className="h-loading">
+              <div className="h-spinner" />
+              <p>Loading products…</p>
+            </div>
+          ) : (
+            <div className="h-apps-grid">
+              {products.map((product, idx) => {
+                const color = getProductIconColor(product.name);
+                const bg    = getProductIconBg(product.name);
+                return (
+                  <Link
+                    key={product.name}
+                    to={`/get-started?product=${encodeURIComponent(product.name)}`}
+                    className="h-app-card"
+                    style={{ animationDelay: `${idx * 60}ms` }}
+                  >
+                    <div className="h-app-icon" style={{ background: bg, color }}>
+                      {getProductIcon(product.name)}
+                    </div>
+                    <div>
+                      <div className="h-app-name">{product.name}</div>
+                      <div className="h-app-cat" style={{ color }}>
+                        {product.modules?.length
+                          ? `${product.modules.length} MODULES`
+                          : 'BUSINESS SUITE'}
+                      </div>
+                    </div>
+                    <p className="h-app-desc">
+                      Complete {product.name.toLowerCase()} solution with advanced analytics,
+                      reporting, and seamless integrations built-in.
+                    </p>
+                    <span className="h-app-link" style={{ color }}>
+                      Explore {product.name} →
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── WHY US ─────────────────────────────────────────────── */}
+      <section className="h-why">
+        <div className="h-container">
+          <div className="h-section-hdr">
+            <p className="h-section-label">WHY US</p>
+            <h2 className="h-section-title">Built Different. Built Better.</h2>
+            <p className="h-section-sub">
+              A platform designed around the way modern businesses actually operate.
+            </p>
+          </div>
+
+          <div className="h-why-grid">
+            {whyFeatures.map((f) => (
+              <div key={f.title} className="h-why-card">
+                <div className="h-why-icon" style={{ background: f.iconBg, color: f.iconColor }}>
+                  {f.icon}
                 </div>
-                <h3 className="app-name">{app.name}</h3>
+                <h3 className="h-why-title">{f.title}</h3>
+                <p className="h-why-desc">{f.desc}</p>
+                <ul className="h-why-list">
+                  {f.bullets.map((b) => (
+                    <li key={b} className="h-why-item">
+                      <CheckCircle2 size={14} style={{ color: '#22c55e', flexShrink: 0 }} /> {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PRICING ────────────────────────────────────────────── */}
+     <section className="h-pricing" id="pricing">
+  <div className="h-container">
+    <div className="h-section-hdr">
+      <p className="h-section-label">PRICING</p>
+      <h2 className="h-section-title">Simple, Transparent Pricing</h2>
+      <p className="h-section-sub">
+        Start free, scale as you grow. Every plan includes a trial.
+      </p>
+    </div>
+
+    {plansLoading ? (
+      <div className="h-loading">
+        <div className="h-spinner" />
+        <p>Loading plans…</p>
+      </div>
+    ) : (
+      <div className="h-pricing-grid">
+        {plans.map((plan: any, idx: number) => {
+          const isFree = plan.price === "0.00";
+
+          return (
+            <div
+         key={plan.id}
+  className={`h-price-card ${selectedPlanId === plan.id ? "h-price-selected" : ""}`}
+  onClick={() => setSelectedPlanId(plan.id)}
+              style={{ animationDelay: `${idx * 60}ms` }}
+            >
+              {/* {plan.name === "Standard" && (
+  <div className="h-plan-badge h-plan-badge-pop">
+    ⭐ Most Popular
+  </div>
+)} */}
+              {/* PLAN NAME */}
+              <h3 className="h-plan-name">{plan.name}</h3>
+
+              {/* DESCRIPTION */}
+              <p className="h-plan-tag">{plan.description}</p>
+
+              {/* PRICE */}
+              <div className="h-plan-price">
+                <span className="h-price-dollar">₹</span>
+                <span className="h-price-amt"> {Number(plan.price)}</span>
+                <span className="h-price-per">
+                  /{plan.billing_cycle}
+                </span>
+              </div>
+
+              {/* FEATURES */}
+     <ul className="h-plan-feats">
+  {getFeatureList(plan).map((feature, i) => (
+    <li key={i} className="h-plan-feat">
+      <CheckCircle2 size={14} style={{ color: "#22c55e" }} />
+      {feature}
+    </li>
+  ))}
+</ul>
+              {/* BUTTON */}
+              <Link
+                to={`/get-started?planId=${plan.id}&planName=${plan.name}`}
+                className="h-plan-btn"
+              >
+                {isFree ? "Get Started Free" : `Buy ${plan.name}`}
+              </Link>
+            </div>
+          );
+        })}
+      </div>
+    )}
+
+    <p className="h-pricing-note">
+      🔒 No credit card required for free plan.
+    </p>
+  </div>
+</section>
+
+      {/* ── TESTIMONIALS ───────────────────────────────────────── */}
+      <section className="h-testimonials">
+        <div className="h-container">
+          <div className="h-section-hdr">
+            <p className="h-section-label">TESTIMONIALS</p>
+            <h2 className="h-section-title">What Our Clients Say</h2>
+            <p className="h-section-sub">Real stories from real businesses.</p>
+          </div>
+          <div className="h-testi-grid">
+            {testimonials.map((t) => (
+              <div key={t.name} className="h-testi-card">
+                <div className="h-testi-stars">
+                  {Array.from({ length: t.stars }).map((_, i) => (
+                    <Star key={i} size={14} fill="#f59e0b" stroke="none" />
+                  ))}
+                </div>
+                <p className="h-testi-text">{t.text}</p>
+                <div className="h-testi-author">
+                  <div className="h-testi-avatar">{t.initials}</div>
+                  <div>
+                    <div className="h-testi-name">{t.name}</div>
+                    <div className="h-testi-role">{t.role}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── STATS ──────────────────────────────────────────────── */}
+      <section className="h-stats">
+        <div className="h-container">
+          <div className="h-section-hdr">
+            <p className="h-section-label">BY THE NUMBERS</p>
+            <h2 className="h-section-title">Impressive Results</h2>
+            <p className="h-section-sub">Join thousands of successful businesses.</p>
+          </div>
+          <div className="h-stats-grid">
+            {[
+              { icon: <Users size={28} />, num: '10,000+', lbl: 'Active Users',    desc: 'Growing daily' },
+              { icon: <CheckCircle2 size={28} />, num: '99.9%',  lbl: 'Uptime',       desc: 'Reliable service' },
+              { icon: <Headphones size={28} />, num: '24/7',   lbl: 'Support',      desc: 'Always here' },
+              { icon: <Zap size={28} />,         num: '150+',   lbl: 'Features',     desc: 'Powerful tools' },
+            ].map((s) => (
+              <div key={s.lbl} className="h-stat-card">
+                <div className="h-stat-icon">{s.icon}</div>
+                <div className="h-stat-num2">{s.num}</div>
+                <div className="h-stat-lbl2">{s.lbl}</div>
+                <div className="h-stat-desc">{s.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ────────────────────────────────────────────────── */}
+      <section className="h-faq">
+        <div className="h-container">
+          <div className="h-section-hdr">
+            <p className="h-section-label">FAQ</p>
+            <h2 className="h-section-title">Frequently Asked Questions</h2>
+            <p className="h-section-sub">Everything you need to know about our platform.</p>
+          </div>
+          <div className="h-faq-grid">
+            {faqs.map((f) => (
+              <div key={f.q} className="h-faq-card">
+                <div className="h-faq-q">
+                  <h4>{f.q}</h4>
+                  <span className="h-faq-icon">+</span>
+                </div>
+                <div className="h-faq-a"><p>{f.a}</p></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── RESOURCES ──────────────────────────────────────────── */}
+      {/* <section className="h-resources">
+        <div className="h-container">
+          <div className="h-section-hdr">
+            <p className="h-section-label">RESOURCES</p>
+            <h2 className="h-section-title">Learn & Grow</h2>
+            <p className="h-section-sub">Podcasts, guides, and insights for your business.</p>
+          </div>
+          <div className="h-res-grid">
+            {[
+              { title: 'Digital Transformation Success Stories', dur: '45 min', date: '2 days ago', desc: 'Learn how businesses transformed their operations with our platform.' },
+              { title: 'Future of Business Management', dur: '32 min', date: '1 week ago', desc: 'Industry experts discuss trends and innovations in business software.' },
+              { title: 'Scaling Your Business Smartly', dur: '28 min', date: '2 weeks ago', desc: 'Tips and strategies for sustainable business growth.' },
+            ].map((r) => (
+              <div key={r.title} className="h-res-card">
+                <div className="h-res-thumb">
+                  <div className="h-play-btn"><Play size={20} /></div>
+                </div>
+                <div className="h-res-body">
+                  <span className="h-res-type">Podcast</span>
+                  <h3 className="h-res-title">{r.title}</h3>
+                  <p className="h-res-desc">{r.desc}</p>
+                  <div className="h-res-meta">
+                    <span>{r.dur}</span>
+                    <span>{r.date}</span>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section> */}
-      <section className="apps-section">
-        <div className="apps-container">
-          <div className="apps-grid">
-            {PRODUCTS.map((product) => (
-              <Link
-                key={product.name}
-                to={`/get-started?product=${encodeURIComponent(product.name)}`}
-                className="app-card"
-                style={{ textDecoration: "none" }}
-              >
-                <div
-                  className="app-icon-wrapper"
-                  style={{
-                    background: `rgba(16, 185, 129, 0.1)`, // ERP ke green theme se match
-                    border: "2px solid #10b981",
-                  }}
-                >
-                  <i
-                    className={product.icon}
-                    style={{
-                      fontSize: "2.8rem",
-                      color: "#10b981",
-                    }}
-                  />
-                </div>
-                <h3 className="app-name">{product.name}</h3>
+
+      {/* ── CTA ────────────────────────────────────────────────── */}
+      {/* <section className="h-cta">
+        <div className="h-container">
+          <div className="h-cta-inner">
+            <p className="h-section-label" style={{ color: 'rgba(255,255,255,0.7)' }}>READY TO START?</p>
+            <h2 className="h-cta-title">Transform Your Business Today</h2>
+            <p className="h-cta-sub">Join thousands of successful businesses using our platform.</p>
+            <div className="h-cta-actions">
+              <Link to="/get-started" className="h-btn h-btn-cta-white">
+                Get Started Free <ArrowRight size={16} />
               </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Apps Info Section */}
-      <section className="apps-info-section">
-        <div className="apps-info-container">
-          <h2 className="apps-info-title">
-            Imagine a vast collection of business apps at your disposal.
-          </h2>
-          <p className="apps-info-subtitle">
-            Got something to improve? There is an app for that.
-          </p>
-          <p className="apps-info-subtitle">
-            No complexity, no cost, just a one-click install.
-          </p>
-
-          <div className="apps-info-description">
-            <p>Each app simplifies a process and empowers more people.</p>
-            <p>
-              Imagine the impact when everyone gets the right tool for the job,
-              with perfect integration.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="features-section">
-        <div className="section-header">
-          <h2>Powerful Features</h2>
-          <p>Everything you need to grow your business</p>
-        </div>
-        <div className="features-grid">
-          {features.map((feature, index) => (
-            <div key={index} className="feature-card">
-              <div className="feature-icon">{feature.icon}</div>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
+              <Link to="/contact" className="h-btn h-btn-cta-ghost">
+                Talk to Sales <Users size={16} />
+              </Link>
             </div>
-          ))}
+            <div className="h-cta-checks">
+              {['No credit card required', '14-day free trial', 'Cancel anytime'].map((c) => (
+                <span key={c} className="h-cta-check">
+                  <CheckCircle2 size={15} style={{ color: '#22c55e' }} /> {c}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
-      </section>
+      </section> */}
 
-      {/* Testimonials Section */}
-      <section className="section">
-        <div className="container">
-          <h2 style={{ textAlign: "center", margin: "0 0 20px" }}>
-            What our customers say
-          </h2>
-          <div className="testimonials-grid">
+      {/* ── TRUSTED BY ─────────────────────────────────────────── */}
+      <section className="h-trusted">
+        <div className="h-container">
+          <p className="h-trusted-lbl">Trusted by growing businesses worldwide</p>
+          <div className="h-trusted-logos">
             {[
-              {
-                q: "Switched from 7 tools to 1 — onboarding dropped from weeks to days.",
-                a: "Ops Director, Acme Retail",
-              },
-              {
-                q: "Revenue ops finally runs on one source of truth. Team loves the UX.",
-                a: "Head of RevOps, Northwind Labs",
-              },
-              {
-                q: "Dashboards gave us visibility we were missing. Decisions are faster.",
-                a: "COO, Globex Services",
-              },
-            ].map((t) => (
-              <div className="card testimonial-mini" key={t.a}>
-                <p className="testimonial-quote-mini">“{t.q}”</p>
-                <p className="testimonial-author-mini">{t.a}</p>
+              { icon: '🏥', name: 'HealthPlus' },
+              { icon: '🚀', name: 'NovaCorp' },
+              { icon: '🧬', name: 'BioSynth' },
+              { icon: '🎓', name: 'EduGroup' },
+              { icon: '🚛', name: 'LogiTrans' },
+              { icon: '🏦', name: 'FinBridge' },
+            ].map((l) => (
+              <div key={l.name} className="h-trusted-logo">
+                <span>{l.icon}</span> {l.name}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="section">
-        <div className="container">
-          <h2 style={{ textAlign: "center", margin: "0 0 20px" }}>
-            Frequently asked questions
-          </h2>
-          <div className="faq-grid">
-            {[
-              {
-                q: "How fast can we get started?",
-                a: "Most teams set up in under a day using a starter template.",
-              },
-              {
-                q: "Do we need to migrate data?",
-                a: "Import CSVs or use the API. Start small and expand with no re‑platforming.",
-              },
-              {
-                q: "Is there a free trial?",
-                a: "Yes — invite teammates and explore core features during the trial.",
-              },
-              {
-                q: "Can we add more apps later?",
-                a: "Absolutely. Add modules anytime — all apps share one data model.",
-              },
-              {
-                q: "How secure is it?",
-                a: "Encryption in transit/at rest, RBAC/SSO, audit logs, and backups by default.",
-              },
-              {
-                q: "Do you integrate with our tools?",
-                a: "Yes — email, payments, storage, messaging, and custom APIs/webhooks.",
-              },
-            ].map((f) => (
-              <div className="faq-item-card" key={f.q}>
-                <div className="faq-q">{f.q}</div>
-                <div className="faq-a">{f.a}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Banner */}
-      <section className="section">
-        <div className="container">
-          <div className="cta-banner">
-            <div className="cta-text">
-              <h3>Run your business on one platform</h3>
-              <p>
-                Start free today — add apps as you grow. No migrations, no
-                chaos.
-              </p>
-            </div>
-            <div className="cta-actions">
-              <Link
-                to="/choose-apps"
-                className="btn btn-primary"
-                style={{
-                  background:
-                    "linear-gradient(180deg, #f97316 0%, #ea580c 100%)",
-                  color: "#fff",
-                  border: "none",
-                  boxShadow: "0 10px 24px rgba(234, 88, 12, 0.25)",
-                  borderRadius: 10,
-                }}
-              >
-                Get started
-              </Link>
-              <Link
-                to="/learn-more"
-                className="btn btn-secondary"
-                style={{
-                  background: "#ffffff",
-                  border: "1px solid #e5e7eb",
-                  color: "#1f2937",
-                  borderRadius: 10,
-                }}
-              >
-                Learn more
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tech Platform Section */}
-      <section className="tech-platform-section">
-        <div className="tech-platform-container">
-          <h2 className="tech-platform-title">
-            <span className="highlight-text">All the tech</span> in one platform
-          </h2>
-          <div className="tech-grid">
-            {techPlatforms.map((platform, index) => (
-              <div key={index} className="tech-card">
-                <div className="tech-image-wrapper">
-                  <div className="tech-image-bg"></div>
-                  <div className="tech-image">{platform.image}</div>
-                </div>
-                <h3 className="tech-name">{platform.name}</h3>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <Footer />
     </div>
   );
 };
