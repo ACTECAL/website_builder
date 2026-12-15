@@ -5,6 +5,12 @@ import { Product } from "../data/products";
 import { productsApi } from "../services/productsApi";
 import { BASE_URL } from "./Profile";
 
+// Tenant ERP host suffix (erp-architecture TASK_PLAN 20): set by the build, else dev when onboarding runs on
+// erp-dev.actecal.com, else live.
+const ERP_DOMAIN =
+  process.env.REACT_APP_ERP_DOMAIN ||
+  (typeof window !== 'undefined' && window.location.hostname.startsWith('erp-dev.') ? 'erp-dev.actecal.com' : 'erp.actecal.com');
+
 // App selection logic refined for Elite++ grid
 
 export const GetStarted: React.FC = () => {
@@ -394,7 +400,7 @@ export const GetStarted: React.FC = () => {
     // The subdomain becomes the tenant code (database, SSM paths, hostname), so keep it strict.
     const enteredDomain = formData.domain.trim().toLowerCase();
     const subdomain = enteredDomain.split('.')[0];
-    const workspaceDomain = enteredDomain.includes('.') ? enteredDomain : `${subdomain}.erp.actecal.com`;
+    const workspaceDomain = enteredDomain.includes('.') ? enteredDomain : `${subdomain}.${ERP_DOMAIN}`;
     let validationError: string | null = null;
     if (!plan) {
       validationError = "Please choose a plan.";
