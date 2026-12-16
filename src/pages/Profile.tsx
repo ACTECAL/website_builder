@@ -10,7 +10,7 @@ import {
  export const BASE_URL =
   process.env.REACT_APP_ENV === "local"
     ? "http://localhost:4000"
-    : "https://api-admindev.actecal.com"
+    : process.env.REACT_APP_ADMIN_API_URL || "https://api-admindev.actecal.com" // this environment's admin API (jenkins-config)
 export const Profile: React.FC = () => {
   const navigate = useNavigate();
   const { user, userAttributes, signOut, isAuthenticated, getJwtToken } = useAuth();

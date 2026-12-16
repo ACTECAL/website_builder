@@ -1,6 +1,6 @@
 import { Product } from '../data/products';
 
-const API_BASE_URL = 'https://api-admindev.actecal.com';
+const API_BASE_URL = process.env.REACT_APP_ADMIN_API_URL || 'https://api-admindev.actecal.com'; // this environment's admin API
 
 export interface ApiResponse<T> {
   data: T;
