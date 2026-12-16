@@ -19,7 +19,10 @@ const Logout = () => {
     const redirectUrl =
       process.env.REACT_APP_ENV === "local"
         ? "http://localhost:3000"
-        : `https://${tenantName.toLowerCase()}.erp.actecal.com`;
+        : `https://${tenantName.toLowerCase()}.${
+            process.env.REACT_APP_ERP_DOMAIN ||
+            (window.location.hostname.startsWith("erp-dev.") ? "erp-dev.actecal.com" : "erp.actecal.com")
+          }`; // dev onboarding (erp-dev) returns to dev's ERP, like GetStarted.tsx
     window.location.replace(redirectUrl);
   }, []);
 
