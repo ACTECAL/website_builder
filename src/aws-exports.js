@@ -1,8 +1,9 @@
+// The pool and web client of this environment (jenkins-config); dev's are the defaults.
 const awsmobile = {
     "aws_project_region": "ap-south-1",
     "aws_cognito_region": "ap-south-1",
-    "aws_user_pools_id": "ap-south-1_rxDtUdIlc",
-    "aws_user_pools_web_client_id": "12g7c0ct9vfh9uhkjuifv31c25",
+    "aws_user_pools_id": process.env.REACT_APP_COGNITO_USER_POOL_ID || "ap-south-1_rxDtUdIlc",
+    "aws_user_pools_web_client_id": process.env.REACT_APP_COGNITO_WEB_CLIENT_ID || "12g7c0ct9vfh9uhkjuifv31c25",
     "oauth": {},
     "aws_cognito_username_attributes": [
         "EMAIL"
