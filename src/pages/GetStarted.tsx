@@ -117,6 +117,41 @@ export const GetStarted: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
+  // Email verification (tenant_be POST /admin/erp/email-code): the workspace is created only with the code
+  // that was emailed to the contact address.
+  const [emailChallenge, setEmailChallenge] = useState<string | null>(null);
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [emailCode, setEmailCode] = useState("");
+  const [sendingCode, setSendingCode] = useState(false);
+
+  const sendEmailCode = async () => {
+    const email = formData.contactEmail.trim();
+    setApiError(null);
+    setSendingCode(true);
+    try {
+      const response = await fetch(`${BASE_URL}/admin/erp/email-code`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.challenge) {
+        setApiError(result.error || "We could not send the code. Try again shortly.");
+        return;
+      }
+      setEmailChallenge(result.challenge);
+      setCodeSentTo(email.toLowerCase());
+      setEmailCode("");
+    } catch (err) {
+      setApiError("We could not send the code. Check your connection and try again.");
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
+  // A code belongs to the address it was sent to; changing the address needs a new code.
+  const emailVerified = !!emailChallenge && codeSentTo === formData.contactEmail.trim().toLowerCase();
+
   const [currentStep] = useState(1);
   
   // Fetch products and subscription plans on component mount
@@ -373,6 +408,16 @@ export const GetStarted: React.FC = () => {
   const handleStep1Next = async () => {
   if (!isStep1Valid()) return;
 
+  // First press: email the code. Then the code is required with the workspace request.
+  if (!emailVerified) {
+    await sendEmailCode();
+    return;
+  }
+  if (!/^\d{6}$/.test(emailCode.trim())) {
+    setApiError("Enter the 6-digit code we emailed you.");
+    return;
+  }
+
   setApiError(null);
   setIsSubmitting(true);
   setIsCreatingAccount(true);
@@ -428,6 +473,8 @@ export const GetStarted: React.FC = () => {
       subscription: formData.subscription,
       modules: formData.modules,
       subscription_id: plan.id,
+      email_challenge: emailChallenge,
+      email_code: emailCode.trim(),
     };
 
     // Handle demo account - create normally
@@ -464,6 +511,11 @@ export const GetStarted: React.FC = () => {
         errorMsg = `An account already exists for ${formData.contactEmail.trim()}.${
           existingDomain ? ` Sign in to your workspace at https://${existingDomain}.` : ""
         }`;
+      }
+
+      // Wrong or expired code: the code field stays, and "Send a new code" gets another one.
+      if (result.code === "EMAIL_NOT_VERIFIED") {
+        errorMsg = "That code is wrong or has expired. Check the email, or send a new code.";
       }
 
       if (result.error?.includes("Domain already taken") && result.suggestions) {
@@ -1224,6 +1276,33 @@ export const GetStarted: React.FC = () => {
                 </div>
               )}
 
+              {codeSentTo && emailVerified && (
+                <div className="auth-input-group animate-slide-up" style={{ marginTop: "8px" }}>
+                  <i className="fa-solid fa-shield-halved auth-input-icon"></i>
+                  <input
+                    id="emailCode"
+                    className="auth-input-max with-icon"
+                    placeholder=" "
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={emailCode}
+                    onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  />
+                  <label htmlFor="emailCode" className="auth-label-max">
+                    6-digit code sent to {codeSentTo}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={sendEmailCode}
+                    disabled={sendingCode}
+                    style={{ background: "none", border: "none", color: "inherit", textDecoration: "underline", cursor: "pointer", fontSize: "13px", marginTop: "6px", padding: 0 }}
+                  >
+                    {sendingCode ? "Sending…" : "Send a new code"}
+                  </button>
+                </div>
+              )}
+
               {/* Navigation Buttons */}
               <div
                 className="form-actions-full animate-slide-up"
@@ -1234,9 +1313,17 @@ export const GetStarted: React.FC = () => {
                     type="button"
                     className="getstarted-btn-max"
                     onClick={handleStep1Next}
-                    disabled={!isStep1Valid() || isSubmitting}
+                    disabled={!isStep1Valid() || isSubmitting || sendingCode}
                   >
-                    {isSubmitting ? (
+                    {sendingCode ? (
+                      <>
+                        Sending the code <i className="fas fa-spinner fa-spin"></i>
+                      </>
+                    ) : !emailVerified ? (
+                      <>
+                        Verify email <i className="fa-regular fa-envelope"></i>
+                      </>
+                    ) : isSubmitting ? (
                       <>
                         Processing Your Setup{" "}
                         <i className="fas fa-spinner fa-spin"></i>
