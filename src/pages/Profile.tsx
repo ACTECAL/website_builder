@@ -87,10 +87,12 @@ export const Profile: React.FC = () => {
     if (!backendUser?.id) return;
     
     try {
+      const jwtToken = await getJwtToken(); // the admin API checks sign-in (TASK_PLAN 24)
       const response = await fetch(`${BASE_URL}/api/subscriptions/current/${backendUser.id}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${jwtToken}`,
         }
       });
 
@@ -251,10 +253,12 @@ export const Profile: React.FC = () => {
   // Process payment through backend API
   const processPayment = async (subscriptionId: number, amount: number, providerPaymentId: string) => {
     try {
-      const response = await fetch(`${BASE_URL}/payment/process`, {
+      const jwtToken = await getJwtToken();
+      const response = await fetch(`${BASE_URL}/api/subscriptions/payment/process`, { // the route lives under /api/subscriptions
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${jwtToken}`,
         },
         body: JSON.stringify({
           subscription_id: subscriptionId,
