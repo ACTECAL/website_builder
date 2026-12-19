@@ -230,7 +230,8 @@ export const GetStarted: React.FC = () => {
 
   const handleInputChange = (name: string, value: any) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (touched[name]) validateField(name, formData[name as keyof typeof formData]);
+    // Validate the new value: formData still holds the previous one until the next render.
+    if (touched[name]) validateField(name, value);
     
     // Generate domain suggestions when company name changes (with debounce)
     if (name === 'companyName' && value.trim().length >= 2) {
