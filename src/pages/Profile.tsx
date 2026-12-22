@@ -166,13 +166,16 @@ export const Profile: React.FC = () => {
       customer_name: backendUser.name || userAttributes?.email?.split('@')[0] || "User",
       customer_email: backendUser.email || userAttributes?.email,
       customer_phone: backendUser.phone || "9876543210",
-      product_info: `${selectedPlan.name} - ${selectedPlan.billing_cycle || 'Monthly'} Subscription`
+      product_info: `${selectedPlan.name} - ${selectedPlan.billing_cycle || 'Monthly'} Subscription`,
+      return_origin: window.location.origin,
     };
-
+    // Signed in: the admin API checks that this workspace is the caller's and sets the price itself.
+    const jwtToken = await getJwtToken();
     const response = await fetch(`${BASE_URL}/api/subscriptions/payu/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}),
       },
       body: JSON.stringify(payload)
     });
