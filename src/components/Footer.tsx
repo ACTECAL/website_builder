@@ -36,6 +36,7 @@ const Footer: React.FC = () => {
               <ul className="ft-col-links">
                 <li><Link to="/get-started">Get started</Link></li>
                 <li><a href="https://actecal.com/products">Products</a></li>
+                <li><a href="https://actecal.com/tools">Free tools</a></li>
                 <li><Link to="/pricing">Pricing</Link></li>
                 <li><Link to="/security">Security</Link></li>
               </ul>

@@ -171,35 +171,35 @@ useEffect(() => {
 
   const testimonials = [
     {
-      initials: 'JD',
-      text: '"This platform transformed how we manage our entire business. The integration is seamless and the support is incredible."',
-      name: 'John Davidson',
-      role: 'CEO, TechCorp',
+      initials: 'GC',
+      text: '"Switching our billing, GST returns, and barcode inventory onto Actecal cut end-of-day stock reconciliation from two hours to ten minutes."',
+      name: 'Garment & Retail Workflow',
+      role: 'POS · GST Billing · Batch Inventory',
       stars: 5,
     },
     {
-      initials: 'SM',
-      text: '"The best investment we made for our business. Everything works perfectly together and our efficiency has increased by 40%."',
-      name: 'Sarah Martinez',
-      role: 'Operations Manager, Global Inc',
+      initials: 'HC',
+      text: '"OPD queues, doctor consultations, pharmacy billing, and DICOM PACS imaging work from one hospital URL without separate logins."',
+      name: 'Hospital & Diagnostic Suite',
+      role: 'HMS · OPD Queue · Spectra PACS',
       stars: 5,
     },
     {
-      initials: 'MC',
-      text: '"Finally, a solution that understands our needs. The customization options are endless and the user interface is intuitive."',
-      name: 'Michael Chen',
-      role: 'Founder, StartupHub',
-      stars: 4,
+      initials: 'EC',
+      text: '"Automated test generation and browser/app proctoring helped our coaching batches run weekly assessments effortlessly."',
+      name: 'Schools & Exam Centres',
+      role: 'Exam Proctor · LMS · Reports',
+      stars: 5,
     },
   ];
 
   const faqs = [
-    { q: 'How long does setup take?', a: 'Setup typically takes less than 30 minutes. Our guided onboarding process walks you through every step, and our support team is available to help if needed.' },
-    { q: 'Can I customize the platform?', a: 'Yes! Our platform is highly customizable. You can tailor workflows, create custom fields, design dashboards, and integrate with your existing tools.' },
-    { q: 'Is my data secure?', a: 'Absolutely. We use bank-level encryption, regular security audits, and comply with all major data protection regulations including GDPR and SOC 2.' },
-    { q: 'What about customer support?', a: 'We offer 24/7 support via chat, email, and phone. Our response time is under 2 hours, and we have a comprehensive knowledge base and video tutorials.' },
-    { q: 'Can I integrate with other tools?', a: 'Yes! We integrate with 100+ popular tools including Slack, Google Workspace, Microsoft 365, QuickBooks, and more. We also offer a robust API for custom integrations.' },
-    { q: 'Is there a free trial?', a: 'Yes! We offer a 14-day free trial with full access to all features. No credit card required. You can also start with our free forever plan for small teams.' },
+    { q: 'How long is the free demo?', a: 'Every new workspace gets a full 90-day (3-month) free demo — no credit card required. Once 90 days end, your database remains protected for 30 days in Export-Only mode so you can export GST, ledger, and stock reports or revive anytime.' },
+    { q: 'How fast does quick workspace setup take?', a: 'Under 2 minutes. Type your business name for an instant workspace URL, verify your email OTP, pick ERP, HMS or Exam, and launch immediately.' },
+    { q: 'Can I customize modules and custom domains later?', a: 'Yes! Start with recommended modules and toggle inventory, GST accounting, manufacturing, HMS/PACS, or WhatsApp storefront anytime from Settings, including mapping your own custom domain.' },
+    { q: 'Is my data isolated and safe?', a: 'Every workspace runs with dedicated database isolation, AWS Cognito authentication, encryption at rest, and scheduled revival reminders before archival.' },
+    { q: 'What happens when my 3-month demo expires?', a: 'You keep full login and report-export access (Balance Sheet, P&L, Stock, GST & patient reports) for 30 days. Paying any plan revives full read/write workflows in one click without losing a single record.' },
+    { q: 'Do you support GST billing, PACS and Indian compliance?', a: 'Yes — GST invoicing, GSTR-2B matching, MSME 43B(h), TDS sections, ABHA/HMS, and OHIF/DICOM PACS gateways are built natively for Indian businesses and clinics.' },
   ];
 const getFeatureList = (plan: any) => {
   const f = plan.features || {};
@@ -224,43 +224,48 @@ const getFeatureList = (plan: any) => {
         <div className="h-container h-hero-inner">
           <div className="h-hero-badge">
             <span className="h-badge-dot" />
-            Cloud-native · Compliance-ready · Human-in-the-loop
+            90-Day (3-Month) Free Demo · Instant Cloud Setup · India GST &amp; HMS Ready
           </div>
 
           <h1 className="h-hero-title">
-            One Platform.<br />
-            <span className="h-hero-title-blue">AI in Every Workflow.</span>
+            One Cloud Workspace.<br />
+            <span className="h-hero-title-blue">ERP, GST, HMS &amp; Exams.</span>
           </h1>
 
           <p className="h-hero-desc">
-            Choose ERP, HMS or Exam Proctor, add only the modules you need,
-            and launch your organisation's workspace from one secure URL.
+            Launch your isolated workspace in 2 minutes. Free for 3 full months,
+            with effortless report exports and one-click revival anytime.
           </p>
 
           <div className="h-hero-actions">
             <Link to="/get-started" className="h-btn h-btn-blue">
-              <Zap size={16} /> Get Started
+              <Zap size={16} /> Start 3-Month Free Demo
             </Link>
             <a href="#apps" className="h-btn h-btn-ghost">
-              Explore products
+              Explore Products
             </a>
           </div>
 
           {/* Platform proof points: factual labels, not unverified usage or uptime claims. */}
           <div className="h-hero-stats">
             <div className="h-stat">
-              <span className="h-stat-num">AI-first</span>
-              <span className="h-stat-lbl">Built into workflows</span>
+              <span className="h-stat-num">90 Days</span>
+              <span className="h-stat-lbl">Free demo + 30d export</span>
             </div>
             <div className="h-stat-divider" />
             <div className="h-stat">
-              <span className="h-stat-num">One URL</span>
-              <span className="h-stat-lbl">Your workspace</span>
+              <span className="h-stat-num">2 Min</span>
+              <span className="h-stat-lbl">Quick OTP signup</span>
+            </div>
+            <div className="h-stat-divider" />
+            <div className="h-stat">
+              <span className="h-stat-num">Dedicated DB</span>
+              <span className="h-stat-lbl">Per-tenant isolation</span>
             </div>
             <div className="h-stat-divider" />
             <div className="h-stat">
               <span className="h-stat-num">Modular</span>
-              <span className="h-stat-lbl">Choose what you need</span>
+              <span className="h-stat-lbl">Pay only for what you use</span>
             </div>
           </div>
         </div>
@@ -359,7 +364,7 @@ const getFeatureList = (plan: any) => {
       <p className="h-section-label">PRICING</p>
       <h2 className="h-section-title">Simple, Transparent Pricing</h2>
       <p className="h-section-sub">
-        Start free, scale as you grow. Every plan includes a trial.
+        Start with a 90-day (3-month) free demo — upgrade smoothly anytime to keep your DB active.
       </p>
     </div>
 
@@ -422,9 +427,9 @@ const getFeatureList = (plan: any) => {
       </div>
     )}
 
-    <p className="h-pricing-note">
-      🔒 No credit card required for free plan.
-    </p>
+          <p className="h-pricing-note">
+            🔒 No credit card required for 3-month demo. 30-day export-only safety window after expiry.
+          </p>
   </div>
 </section>
 
@@ -568,15 +573,15 @@ const getFeatureList = (plan: any) => {
       {/* ── TRUSTED BY ─────────────────────────────────────────── */}
       <section className="h-trusted">
         <div className="h-container">
-          <p className="h-trusted-lbl">Trusted by growing businesses worldwide</p>
+          <p className="h-trusted-lbl">Built for modern Indian businesses &amp; institutions</p>
           <div className="h-trusted-logos">
             {[
-              { icon: '🏥', name: 'HealthPlus' },
-              { icon: '🚀', name: 'NovaCorp' },
-              { icon: '🧬', name: 'BioSynth' },
-              { icon: '🎓', name: 'EduGroup' },
-              { icon: '🚛', name: 'LogiTrans' },
-              { icon: '🏦', name: 'FinBridge' },
+              { icon: '🏭', name: 'Manufacturing & Garments' },
+              { icon: '🏥', name: 'Hospitals & Clinics (HMS)' },
+              { icon: '🩻', name: 'Diagnostics & PACS' },
+              { icon: '🛒', name: 'Retail POS & E-Commerce' },
+              { icon: '🎓', name: 'Schools & Exam Proctor' },
+              { icon: '📊', name: 'GST Accounting' },
             ].map((l) => (
               <div key={l.name} className="h-trusted-logo">
                 <span>{l.icon}</span> {l.name}
