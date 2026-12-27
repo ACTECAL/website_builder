@@ -1,3 +1,10 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /billing
+Disallow: /profile
+Disallow: /success
+Disallow: /failure
+Disallow: /logout
+
+Sitemap: https://erp.actecal.com/sitemap.xml

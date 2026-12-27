@@ -28,6 +28,8 @@ export const GetStarted: React.FC = () => {
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [domainSuggestions, setDomainSuggestions] = useState<any>(null);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [showModulesCustomizer, setShowModulesCustomizer] = useState(false);
+  const [domainTouchedManually, setDomainTouchedManually] = useState(false);
   const [formData, setFormData] = useState({
     domain: "",
     companyName: "",
@@ -161,6 +163,23 @@ export const GetStarted: React.FC = () => {
         setProductsLoading(true);
         const fetchedProducts = await productsApi.getCachedProducts();
         setProducts(fetchedProducts);
+        if (!selectedProductParam && fetchedProducts.length > 0) {
+          const defProd =
+            fetchedProducts.find((p: Product) => p.name.toLowerCase() === "erp") ||
+            fetchedProducts[0];
+          setFormData((prev) =>
+            prev.selectedProduct
+              ? prev
+              : {
+                  ...prev,
+                  selectedProduct: defProd.name,
+                  modules:
+                    prev.modules.length > 0
+                      ? prev.modules
+                      : (defProd.modules || []).map((m: any) => m.id),
+                },
+          );
+        }
       } catch (error) {
         console.error('Failed to load products:', error);
       } finally {
@@ -228,22 +247,44 @@ export const GetStarted: React.FC = () => {
     setErrors(newErrors);
   };
 
+  const slugifyCompany = (raw: string) =>
+    raw
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 32);
+
   const handleInputChange = (name: string, value: any) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => {
+      const next = { ...prev, [name]: value };
+      if (name === "companyName" && !domainTouchedManually) {
+        const slug = slugifyCompany(String(value || ""));
+        next.domain = slug ? `${slug}.${ERP_DOMAIN}` : "";
+      }
+      if (name === "selectedProduct") {
+        const matched = products.find(
+          (p) => p.name.toLowerCase() === String(value || "").toLowerCase(),
+        );
+        if (matched?.modules?.length) {
+          next.modules = matched.modules.map((m) => m.id);
+        }
+      }
+      return next;
+    });
+    if (name === "domain") {
+      setDomainTouchedManually(true);
+    }
     // Validate the new value: formData still holds the previous one until the next render.
     if (touched[name]) validateField(name, value);
     
     // Generate domain suggestions when company name changes (with debounce)
     if (name === 'companyName' && value.trim().length >= 2) {
-      // Clear previous timeout if exists
       if ((window as any).domainTimeout) {
         clearTimeout((window as any).domainTimeout);
       }
-      
-      // Set new timeout for API call
       (window as any).domainTimeout = setTimeout(() => {
         generateDomainSuggestions(value.trim());
-      }, 2000); // 2 second delay
+      }, 1500);
     }
   };
 
@@ -842,13 +883,13 @@ export const GetStarted: React.FC = () => {
               style={{ animationDelay: "0.1s" }}
             >
               <div className="auth-title-wrapper">
-                <h3 className="auth-title text-shimmer">
-                  Complete your <span className="auth-title-accent">setup</span>
-                </h3>
+                <h1 className="auth-title text-shimmer" style={{ fontSize: "1.85rem", margin: 0 }}>
+                  Start your <span className="auth-title-accent">90-day free demo</span>
+                </h1>
                 <div className="title-glass-accent"></div>
               </div>
               <p className="auth-subtitle">
-                Just a few more details to customize your workspace.
+                Enter your business &amp; contact details — your isolated workspace URL is created automatically in under 2 minutes.
               </p>
               {apiError && (
                 <div className="auth-api-error">
@@ -950,7 +991,7 @@ export const GetStarted: React.FC = () => {
                     </label>
                   </div>
 
-                  {/* Domain Field with Suggestions */}
+                  {/* Domain Field — auto-generated from Company Name with optional edit/suggestions */}
                   <div
                     className="auth-input-group animate-slide-up"
                     style={{ animationDelay: "0.35s" }}
@@ -960,7 +1001,7 @@ export const GetStarted: React.FC = () => {
                     <input
                       id="domain"
                       className={`auth-input-max with-icon ${touched.domain && !formData.domain ? "error" : ""} ${!isEditMode ? "readonly" : ""}`}
-                      placeholder={isEditMode ? "Enter domain" : "Select domain from suggestions"}
+                      placeholder={isEditMode ? "Enter custom slug" : "Auto-generated workspace URL"}
                       value={formData.domain}
                       onChange={(e) => {
                         if (isEditMode) {
@@ -971,11 +1012,21 @@ export const GetStarted: React.FC = () => {
                       readOnly={!isEditMode}
                     />
                     <label htmlFor="domain" className="auth-label-max">
-                      Domain *
+                      Workspace URL *
                     </label>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4, fontSize: 12, color: "#64748b" }}>
+                      <span>Auto-generated from company name</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditMode((v) => !v)}
+                        style={{ background: "none", border: 0, color: "#2563eb", cursor: "pointer", padding: 0, fontWeight: 600 }}
+                      >
+                        {isEditMode ? "Done editing URL" : "Customize URL"}
+                      </button>
+                    </div>
                   </div>
 
-                  {domainSuggestions && !isEditMode && (
+                  {domainSuggestions && isEditMode && (
                     <div className="domain-suggestions animate-slide-up" style={{ animationDelay: "0.4s" }}>
                       <div className="suggestions-header">
                         <label className="suggestions-label">Suggested Domains:</label>
@@ -1144,11 +1195,10 @@ export const GetStarted: React.FC = () => {
                         </div>
                         <div className="account-card-content">
                           <div className="account-card-title">
-                            7-Day Free Demo
+                            90-Day (3-Month) Free Demo
                           </div>
                           <div className="account-card-desc">
-                            Try all features with sample data. No credit card
-                            required.
+                            Full access for 3 months + 30-day report export &amp; DB revival grace. No card required.
                           </div>
                         </div>
                       </div>
@@ -1173,21 +1223,31 @@ export const GetStarted: React.FC = () => {
                   <div className="field-group-full module-selection-group">
                     <div
                       className="module-header-max animate-slide-up"
-                      style={{ animationDelay: "0.65s" }}
+                      style={{ animationDelay: "0.65s", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}
                     >
-                      <div className="module-header-title-row">
-                        <h3 className="module-title-max">Select Modules</h3>
-                        {formData.modules.length > 0 && (
-                          <span className="module-badge-max">
-                            {formData.modules.length}
-                          </span>
-                        )}
+                      <div>
+                        <div className="module-header-title-row">
+                          <h3 className="module-title-max">Modules Included</h3>
+                          {formData.modules.length > 0 && (
+                            <span className="module-badge-max">
+                              {formData.modules.length} selected
+                            </span>
+                          )}
+                        </div>
+                        <p className="module-subtitle-max">
+                          Recommended modules are pre-selected automatically for fast launch.
+                        </p>
                       </div>
-                      <p className="module-subtitle-max">
-                        Tailor your workspace by enabling core business modules.
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowModulesCustomizer((v) => !v)}
+                        style={{ background: "#eff6ff", border: "1px solid #bfdbfe", color: "#1d4ed8", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                      >
+                        {showModulesCustomizer ? "Hide Module Picker" : "Customize Modules"}
+                      </button>
                     </div>
 
+                    {showModulesCustomizer && (
                     <div className="module-grid-elite">
                       {selectedProduct?.modules ? (
                         selectedProduct.modules.map((mod: any, index: number) => {
@@ -1273,6 +1333,7 @@ export const GetStarted: React.FC = () => {
                         </div>
                       )}
                     </div>
+                    )}
                   </div>
                 </div>
               )}

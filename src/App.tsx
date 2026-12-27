@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './App.css';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { BuilderProvider } from './components/builder/BuilderContext';
@@ -6,11 +6,12 @@ import { RequireAuth } from './auth/RequireAuth';
 import SiteLayout from './components/SiteLayout';
 import Home from './pages/Home';
 import Footer from './components/Footer';
-import Security from './pages/Security';
-import Profile from './pages/Profile';
-import PaymentSuccess from './pages/PaymentSuccess';
-import PaymentFailure from './pages/PaymentFailure';
-import Logout from './pages/Logout';
+
+const Security = React.lazy(() => import('./pages/Security'));
+const Profile = React.lazy(() => import('./pages/Profile'));
+const PaymentSuccess = React.lazy(() => import('./pages/PaymentSuccess'));
+const PaymentFailure = React.lazy(() => import('./pages/PaymentFailure'));
+const Logout = React.lazy(() => import('./pages/Logout'));
 
 
 const Pricing = React.lazy(() => import('./pages/Pricing').then(m => ({ default: m.Pricing })));
@@ -80,8 +81,48 @@ const GetStarted = React.lazy(() => import('./pages/GetStarted').then(m => ({ de
 );
 
 // export default EliteLoader;
+const ROUTE_SEO: Record<string, { title: string; description: string }> = {
+  '/': {
+    title: 'Actecal Cloud ERP, GST Accounting, HMS & PACS | 90-Day Free Demo',
+    description: 'Launch GST ERP, Inventory, Hospital Management (HMS & PACS), E-Commerce & Exam Proctor in 2 minutes with a 90-day free demo.',
+  },
+  '/get-started': {
+    title: 'Start Your 90-Day Free Demo | Actecal Workspace Setup',
+    description: 'Create your Actecal cloud ERP, HMS or Exam workspace in under 2 minutes. 3-month free trial, instant subdomain & GST-ready modules.',
+  },
+  '/pricing': {
+    title: 'Pricing Plans | Actecal Cloud ERP, HMS & E-Commerce',
+    description: 'Transparent INR pricing for Actecal ERP, GST Accounting, HMS/PACS and custom storefront plans. Start free for 90 days.',
+  },
+  '/features': {
+    title: 'Features — ERP, GST, HMS, PACS & E-Commerce | Actecal',
+    description: 'Explore modular cloud features: inventory, manufacturing, GST e-invoicing, OPD/IPD, DICOM PACS viewer and WhatsApp storefronts.',
+  },
+  '/security': {
+    title: 'Security & Data Isolation | Actecal Cloud Platform',
+    description: 'Per-tenant database isolation, AWS Cognito SSO, encryption at rest and 30-day post-demo export grace protection.',
+  },
+  '/contact': {
+    title: 'Contact Sales & Support | Actecal',
+    description: 'Get in touch with Actecal Private Limited for custom ERP onboarding, PACS gateways, or domain setup.',
+  },
+};
+
 function App() {
   const location = useLocation();
+  useEffect(() => {
+    const seo = ROUTE_SEO[location.pathname] || ROUTE_SEO['/'];
+    document.title = seo.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', seo.description);
+    let canonEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonEl) {
+      canonEl = document.createElement('link');
+      canonEl.rel = 'canonical';
+      document.head.appendChild(canonEl);
+    }
+    canonEl.href = `https://erp.actecal.com${location.pathname === '/' ? '/' : location.pathname}`;
+  }, [location.pathname]);
   const hideChrome = location.pathname.startsWith('/get-started') ||
     location.pathname.startsWith('/choose-apps') ||
     location.pathname === '/login' ||
