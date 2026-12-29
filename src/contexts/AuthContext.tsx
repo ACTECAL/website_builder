@@ -7,6 +7,7 @@ import {
   confirmSignIn,
   AuthUser
 } from 'aws-amplify/auth';
+import { clearSocialSession, getSocialSession } from '../utils/cognitoSocial';
 
 interface UserAttributes {
   email?: string;
@@ -74,7 +75,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUserAttributes(null);
       }
     } catch (error) {
-      console.error('Error refreshing user:', error);
+      const social = getSocialSession();
+      if (social) {
+        setUser({
+          username: social.cognitoUsername,
+          userId: social.sub || social.cognitoUsername,
+        } as AuthUser);
+        setUserAttributes({
+          email: social.email,
+          email_verified: String(social.emailVerified),
+          sub: social.sub,
+          name: social.name,
+        });
+        return;
+      }
       setUser(null);
       setUserAttributes(null);
     }
@@ -138,7 +152,8 @@ const handleSignIn = async (username: string, password: string) => {
 
   const handleSignOut = async () => {
     try {
-      await signOut();
+      clearSocialSession();
+      await signOut().catch(() => {});
       setUser(null);
       setUserAttributes(null);
     } catch (error) {
@@ -149,14 +164,15 @@ const handleSignIn = async (username: string, password: string) => {
 
   const getJwtToken = async (): Promise<string | null> => {
     try {
-      // Import fetchAuthSession dynamically to avoid circular dependencies
       const { fetchAuthSession } = await import('aws-amplify/auth');
       const session = await fetchAuthSession();
-      return session?.tokens?.accessToken?.toString() || null;
+      const amplifyToken = session?.tokens?.accessToken?.toString();
+      if (amplifyToken) return amplifyToken;
     } catch (error) {
       console.error('Error fetching JWT token:', error);
-      return null;
     }
+    const social = getSocialSession();
+    return social?.accessToken || null;
   };
 
   useEffect(() => {

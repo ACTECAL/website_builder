@@ -38,6 +38,7 @@ const Status = React.lazy(() => import('./pages/Status').then(m => ({ default: m
 const LaunchPlan = React.lazy(() => import('./pages/LaunchPlan'));
 const LearnMore = React.lazy(() => import('./pages/LearnMore').then(m => ({ default: m.LearnMore })));
 const GetStarted = React.lazy(() => import('./pages/GetStarted').then(m => ({ default: m.GetStarted })));
+const AuthCallback = React.lazy(() => import('./pages/AuthCallback'));
 
 // const EliteLoader = () => (
 //   <div className="elite-loader-container">
@@ -126,6 +127,8 @@ function App() {
   const hideChrome = location.pathname.startsWith('/get-started') ||
     location.pathname.startsWith('/choose-apps') ||
     location.pathname === '/login' ||
+    location.pathname === '/auth/callback' ||
+    location.pathname === '/callback' ||
     location.pathname === '/signup';
   return (
       <BuilderProvider>
@@ -148,6 +151,8 @@ function App() {
           {/* There is no self sign-up: tenant_be creates the account during onboarding. */}
           <Route path="/signup" element={<Navigate to="/get-started" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/callback" element={<AuthCallback />} />
           <Route path="/contact-sales" element={<ContactSales />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/about" element={<About />} />

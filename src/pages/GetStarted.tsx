@@ -4,6 +4,8 @@ import "../styles/GetStarted.css";
 import { Product } from "../data/products";
 import { productsApi } from "../services/productsApi";
 import { BASE_URL } from "./Profile";
+import { SocialButtons } from "../components/SocialButtons";
+import { clearSocialSession, getSocialSession, SocialSession } from "../utils/cognitoSocial";
 
 // Tenant ERP host suffix (erp-architecture TASK_PLAN 20): set by the build, else dev when onboarding runs on
 // erp-dev.actecal.com, else live.
@@ -125,6 +127,24 @@ export const GetStarted: React.FC = () => {
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [emailCode, setEmailCode] = useState("");
   const [sendingCode, setSendingCode] = useState(false);
+  const [socialSession, setSocialSession] = useState<SocialSession | null>(() => getSocialSession());
+
+  useEffect(() => {
+    const s = getSocialSession();
+    if (s) {
+      setSocialSession(s);
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || s.name || "",
+        contactEmail: prev.contactEmail || s.email || "",
+      }));
+    }
+  }, []);
+
+  const socialVerified =
+    !!socialSession?.idToken &&
+    !!socialSession?.email &&
+    socialSession.email.trim().toLowerCase() === formData.contactEmail.trim().toLowerCase();
 
   const sendEmailCode = async () => {
     const email = formData.contactEmail.trim();
@@ -450,12 +470,12 @@ export const GetStarted: React.FC = () => {
   const handleStep1Next = async () => {
   if (!isStep1Valid()) return;
 
-  // First press: email the code. Then the code is required with the workspace request.
-  if (!emailVerified) {
+  // First press: email the code unless social OAuth already verified this exact email.
+  if (!socialVerified && !emailVerified) {
     await sendEmailCode();
     return;
   }
-  if (!/^\d{6}$/.test(emailCode.trim())) {
+  if (!socialVerified && !/^\d{6}$/.test(emailCode.trim())) {
     setApiError("Enter the 6-digit code we emailed you.");
     return;
   }
@@ -515,16 +535,21 @@ export const GetStarted: React.FC = () => {
       subscription: formData.subscription,
       modules: formData.modules,
       subscription_id: plan.id,
-      email_challenge: emailChallenge,
-      email_code: emailCode.trim(),
+      ...(socialVerified && socialSession
+        ? { social_id_token: socialSession.idToken }
+        : { email_challenge: emailChallenge, email_code: emailCode.trim() }),
     };
 
     // Handle demo account - create normally
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (socialVerified && socialSession?.accessToken) {
+      headers.Authorization = `Bearer ${socialSession.accessToken}`;
+    }
     const response = await fetch(
       `${BASE_URL}/admin/erp/create`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload),
       }
     );
@@ -897,6 +922,67 @@ export const GetStarted: React.FC = () => {
                 </div>
               )}
             </header>
+
+            <div style={{ marginBottom: 20 }}>
+              {socialVerified && socialSession ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    padding: "10px 14px",
+                    borderRadius: 10,
+                    background: "#ecfdf5",
+                    border: "1px solid #a7f3d0",
+                    color: "#065f46",
+                    fontSize: 13,
+                  }}
+                >
+                  <span>
+                    <i className="fa-solid fa-circle-check" style={{ marginRight: 8 }}></i>
+                    Signed in with <strong>{socialSession.provider}</strong> ({socialSession.email}) — email pre-verified
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearSocialSession();
+                      setSocialSession(null);
+                    }}
+                    style={{
+                      background: "none",
+                      border: 0,
+                      color: "#047857",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      padding: 0,
+                    }}
+                  >
+                    Use another account
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: 12,
+                    background: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    Quick Sign-Up with Social Account
+                  </div>
+                  <SocialButtons
+                    nextPath="/get-started"
+                    disabled={isSubmitting || sendingCode}
+                    onError={(msg) => setApiError(msg)}
+                  />
+                </div>
+              )}
+            </div>
 
             <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
               {/* STEP 1 - Company Details */}
@@ -1338,7 +1424,7 @@ export const GetStarted: React.FC = () => {
                 </div>
               )}
 
-              {codeSentTo && emailVerified && (
+              {!socialVerified && codeSentTo && emailVerified && (
                 <div className="auth-input-group animate-slide-up" style={{ marginTop: "8px" }}>
                   <i className="fa-solid fa-shield-halved auth-input-icon"></i>
                   <input
@@ -1381,7 +1467,7 @@ export const GetStarted: React.FC = () => {
                       <>
                         Sending the code <i className="fas fa-spinner fa-spin"></i>
                       </>
-                    ) : !emailVerified ? (
+                    ) : !socialVerified && !emailVerified ? (
                       <>
                         Verify email <i className="fa-regular fa-envelope"></i>
                       </>
