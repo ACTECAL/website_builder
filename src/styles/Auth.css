@@ -727,6 +727,12 @@ select.auth-input {
   gap: 10px; margin-bottom: 20px;
 }
 
+.al-social-grid-icons {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
 .al-social-btn {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px 8px;
@@ -734,6 +740,13 @@ select.auth-input {
   border-radius: 10px; font-size: 13px; font-weight: 700;
   color: #1e293b; cursor: pointer; font-family: inherit;
   transition: all .2s;
+}
+.al-social-icon-btn {
+  height: 44px;
+  padding: 0;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
 }
 .al-social-btn:hover:not(:disabled) {
   background: #fff; border-color: #2563eb; color: #2563eb;
@@ -774,6 +787,7 @@ select.auth-input {
   .al-sidebar      { display: none; }
   .al-form-side    { padding: 40px 24px; }
   .al-social-grid  { grid-template-columns: 1fr; }
+  .al-social-grid-icons { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (max-width: 400px) {
