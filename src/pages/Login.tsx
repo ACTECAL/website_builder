@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import '../styles/Auth.css';
 import { SocialButtons } from '../components/SocialButtons';
+import { GoogleOneTap } from '../components/GoogleOneTap';
 import {
   Eye, EyeOff, Shield, Zap, Link2,
   CheckCircle2, ArrowRight
@@ -255,7 +256,8 @@ export const Login: React.FC = () => {
           {/* Divider */}
           <div className="al-divider"><span>or continue with</span></div>
 
-          {/* Social buttons */}
+          {/* In-page Google One Tap + Social buttons */}
+          <GoogleOneTap nextPath="/" disabled={isSubmitting} onError={(msg) => setError(msg)} />
           <SocialButtons nextPath="/" disabled={isSubmitting} onError={(msg) => setError(msg)} />
 
           {/* Switch to signup */}

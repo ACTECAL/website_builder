@@ -5,6 +5,7 @@ import { Product } from "../data/products";
 import { productsApi } from "../services/productsApi";
 import { BASE_URL } from "./Profile";
 import { SocialButtons } from "../components/SocialButtons";
+import { GoogleOneTap } from "../components/GoogleOneTap";
 import { clearSocialSession, getSocialSession, SocialSession } from "../utils/cognitoSocial";
 
 // Tenant ERP host suffix (erp-architecture TASK_PLAN 20): set by the build, else dev when onboarding runs on
@@ -975,6 +976,11 @@ export const GetStarted: React.FC = () => {
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     Quick Sign-Up with Social Account
                   </div>
+                  <GoogleOneTap
+                    nextPath="/get-started"
+                    disabled={isSubmitting || sendingCode}
+                    onError={(msg) => setApiError(msg)}
+                  />
                   <SocialButtons
                     nextPath="/get-started"
                     disabled={isSubmitting || sendingCode}

@@ -102,6 +102,7 @@ export function clearSocialSession(): void {
 export async function startSocialSignIn(
   provider: SocialProvider,
   nextPath: string = '/',
+  loginHint?: string,
 ): Promise<void> {
   const stateBytes = new Uint8Array(16);
   crypto.getRandomValues(stateBytes);
@@ -122,6 +123,9 @@ export async function startSocialSignIn(
   authUrl.searchParams.set('state', state);
   authUrl.searchParams.set('code_challenge', challenge);
   authUrl.searchParams.set('code_challenge_method', 'S256');
+  if (loginHint && loginHint.trim()) {
+    authUrl.searchParams.set('login_hint', loginHint.trim());
+  }
 
   window.location.href = authUrl.toString();
 }
