@@ -50,6 +50,7 @@ export const GoogleOneTap: React.FC<GoogleOneTapProps> = ({
           auto_select: false,
           cancel_on_tap_outside: true,
           itp_support: true,
+          use_fedcm_for_prompt: true,
           callback: async (response: { credential?: string }) => {
             try {
               const claims = response?.credential ? decodeJwtPayload(response.credential) : null;

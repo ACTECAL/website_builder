@@ -728,9 +728,10 @@ select.auth-input {
 }
 
 .al-social-grid-icons {
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: nowrap;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 4px;
 }
 
 .al-social-btn {
@@ -742,18 +743,204 @@ select.auth-input {
   transition: all .2s;
 }
 .al-social-icon-btn {
+  width: 44px;
   height: 44px;
   padding: 0;
   background: #ffffff;
   border: 1.5px solid #e2e8f0;
   border-radius: 10px;
+  flex-shrink: 0;
 }
+.al-tile-google { background: #ffffff; border-color: #dbe3ee; }
+.al-tile-facebook { background: #1877F2; border-color: #1877F2; }
+.al-tile-linkedin { background: #0A66C2; border-color: #0A66C2; }
+.al-tile-github { background: #181717; border-color: #181717; }
 .al-social-btn:hover:not(:disabled) {
-  background: #fff; border-color: #2563eb; color: #2563eb;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(37,99,235,.12);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, .14);
 }
+.al-tile-google:hover:not(:disabled) { border-color: #2563eb; }
 .al-social-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+/* ══════════════════════════════════════════════════
+   ZOHO-STYLE CENTERED SPLIT CARD LOGIN
+══════════════════════════════════════════════════ */
+.al-zoho-shell {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.al-zoho-card {
+  width: 100%;
+  max-width: 880px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  overflow: hidden;
+  animation: alFadeUp .45s ease both;
+}
+.al-zoho-left {
+  padding: 34px 38px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.al-zoho-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.al-zoho-secure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.al-zoho-heading h1 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 4px;
+  letter-spacing: -.02em;
+}
+.al-zoho-heading p {
+  font-size: 14px;
+  color: #475569;
+  margin: 0 0 18px;
+}
+.al-zoho-input {
+  padding: 11px 14px;
+  font-size: 14px;
+  background: #f8fafc;
+}
+.al-zoho-social-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+.al-zoho-social-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+.al-zoho-right {
+  border-left: 1px solid #f1f5f9;
+  background: radial-gradient(circle at 80% 15%, #eff6ff 0%, #ffffff 70%);
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.al-zoho-illus {
+  margin-bottom: 22px;
+}
+.al-zoho-orbit {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.al-zoho-shield-ring {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2px dashed #bfdbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.al-zoho-shield-core {
+  width: 74px;
+  height: 74px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.25);
+}
+.al-zoho-float-badge {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+.al-fb-g { top: 6px; right: 8px; background: #ffffff; color: #2563eb; border: 1px solid #dbeafe; }
+.al-fb-in { top: 22px; left: 2px; background: #0A66C2; color: #ffffff; }
+.al-fb-2fa { bottom: 6px; right: 16px; background: #0f172a; color: #f8fafc; font-size: 10px; }
+.al-zoho-slide-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.al-zoho-right-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+.al-zoho-right-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+  max-width: 300px;
+  margin: 0 0 18px;
+}
+.al-zoho-dots {
+  display: flex;
+  gap: 7px;
+}
+.al-zoho-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  background: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  transition: all .2s;
+}
+.al-zoho-dot.active {
+  width: 22px;
+  background: #2563eb;
+}
+
+@media (max-width: 820px) {
+  .al-zoho-card { grid-template-columns: 1fr; max-width: 440px; }
+  .al-zoho-right { display: none; }
+  .al-zoho-left { padding: 28px 24px; }
+}
 
 /* Switch link */
 .al-switch {

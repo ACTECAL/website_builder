@@ -1,30 +1,56 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import '../styles/Auth.css';
 import { SocialButtons } from '../components/SocialButtons';
 import { GoogleOneTap } from '../components/GoogleOneTap';
-import {
-  Eye, EyeOff, Shield, Zap, Link2,
-  CheckCircle2, ArrowRight
-} from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, Lock, Fingerprint, ArrowRight } from 'lucide-react';
+
+const SECURITY_SLIDES = [
+  {
+    badge: 'MFA & 2FA Ready',
+    title: 'MFA for every workspace account',
+    desc: 'Protect your ERP, HMS & Exam portals with Cognito Authenticator TOTP 2FA, OAuth 2.0 PKCE, and TLS 1.3 encryption.',
+    accent: '#2563eb',
+    icon: ShieldCheck,
+  },
+  {
+    badge: '1-Tap Seamless Sign-In',
+    title: 'Instant sign-in with Gmail',
+    desc: 'Already logged into Google in your browser? Confirm in one tap with Google Identity Services — zero passwords to remember.',
+    accent: '#0ea5e9',
+    icon: Fingerprint,
+  },
+  {
+    badge: 'Enterprise Isolation',
+    title: 'Isolated tenant vaults & RBAC',
+    desc: 'Every workspace runs on its own schema with signed role permissions, KMS-backed secrets, and httpOnly token cookies.',
+    accent: '#4f46e5',
+    icon: Lock,
+  },
+];
 
 export const Login: React.FC = () => {
-  const navigate     = useNavigate();
+  const navigate = useNavigate();
   const { signIn, completeNewPassword } = useAuth();
 
-  const [email,        setEmail]        = useState('');
-  const [password,     setPassword]     = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error,        setError]        = useState<string | null>(null);
-  // Accounts created during onboarding start with a temporary password, so the first sign-in
-  // must set a new one (Cognito CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED).
-  const [step,            setStep]            = useState<'signIn' | 'newPassword'>('signIn');
-  const [newPassword,     setNewPassword]     = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<'signIn' | 'newPassword'>('signIn');
+  const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [slideIdx, setSlideIdx] = useState(0);
 
-  /* ── email login ── */
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % SECURITY_SLIDES.length);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, []);
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -55,7 +81,6 @@ export const Login: React.FC = () => {
     }
   };
 
-  /* ── first sign-in: replace the temporary password ── */
   const onSubmitNewPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -82,93 +107,45 @@ export const Login: React.FC = () => {
     }
   };
 
-  /* ── sidebar features ── */
-  const features = [
-    { icon: <Shield size={20} />,   iconBg: '#f0fdf4', iconColor: '#16a34a', text: 'Enterprise-Grade Security' },
-    { icon: <Zap    size={20} />,   iconBg: '#eff6ff', iconColor: '#2563eb', text: 'Ultra-Fast Cloud Infrastructure' },
-    { icon: <Link2  size={20} />,   iconBg: '#faf5ff', iconColor: '#7c3aed', text: 'Integrated App Ecosystem' },
-  ];
+  const activeSlide = SECURITY_SLIDES[slideIdx];
+  const SlideIcon = activeSlide.icon;
 
   return (
-    <div className="al-page">
-
-      {/* ══ LEFT SIDEBAR ════════════════════════════════ */}
-      <aside className="al-sidebar">
-        {/* subtle grid texture */}
-        <div className="al-sidebar-grid" />
-
-        <div className="al-sidebar-content">
-          {/* Logo */}
-          <div className="al-logo">
-            <div className="al-logo-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M13 2L4 14h8l-1 8 9-12h-8l1-8z" fill="white" strokeWidth="1.5" strokeLinejoin="round"/>
-              </svg>
-            </div>
-            <span className="al-logo-name">Actecal</span>
-          </div>
-
-          {/* Badge */}
-          <div className="al-badge">
-            <CheckCircle2 size={13} />
-            <span>Actecal AI-First Cloud Platform</span>
-          </div>
-
-          {/* Headline */}
-          <h2 className="al-sidebar-title">
-            AI-first business management,{' '}
-            <span className="al-sidebar-title-blue">simplified.</span>
-          </h2>
-
-          <p className="al-sidebar-desc">
-            One platform for operations, healthcare, finance and exams—with practical AI inside the workflows where your team needs it.
-          </p>
-
-          {/* Feature cards */}
-          <div className="al-feature-list">
-            {features.map(f => (
-              <div key={f.text} className="al-feature-item">
-                <div className="al-feature-icon" style={{ background: f.iconBg, color: f.iconColor }}>
-                  {f.icon}
-                </div>
-                <span className="al-feature-text">{f.text}</span>
+    <div className="al-zoho-shell">
+      <div className="al-zoho-card">
+        {/* ── LEFT PANE: Tidy Sign-in Form ───────────────────────────── */}
+        <div className="al-zoho-left">
+          <div className="al-zoho-topbar">
+            <Link to="/" className="al-logo" style={{ marginBottom: 0, textDecoration: 'none' }}>
+              <div className="al-logo-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                  <path d="M13 2L4 14h8l-1 8 9-12h-8l1-8z" fill="white" strokeWidth="1.5" strokeLinejoin="round" />
+                </svg>
               </div>
-            ))}
+              <span className="al-logo-name">ACTECAL</span>
+            </Link>
+            <span className="al-zoho-secure-pill">
+              <ShieldCheck size={13} /> Verified Cloud Auth
+            </span>
           </div>
 
-          {/* Trusted by */}
-          <div className="al-trusted">
-            <p className="al-trusted-lbl">Trusted by institutions and businesses</p>
-            <div className="al-trusted-logos">
-              {['G. B. Pant University', 'ValuEnable', 'Arohana', 'Garment Centre'].map(n => (
-                <span key={n} className="al-trusted-logo">{n}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* ══ RIGHT FORM ══════════════════════════════════ */}
-      <main className="al-form-side">
-        <div className="al-form-box">
-
-          {/* Header */}
-          <div className="al-form-header">
-            <h1 className="al-title">{step === 'newPassword' ? 'Set a new password' : 'Welcome back'}</h1>
-            <p className="al-subtitle">
+          <div className="al-zoho-heading">
+            <h1>{step === 'newPassword' ? 'Set a new password' : 'Sign in'}</h1>
+            <p>
               {step === 'newPassword'
-                ? 'Your account was created with a temporary password. Choose a new one to continue.'
-                : 'Enter your credentials to access your account'}
+                ? 'Choose a new password for your workspace.'
+                : 'to access Actecal Cloud & Workspaces'}
             </p>
           </div>
 
-          {/* Error */}
           {error && (
-            <div className="al-error" role="alert">{error}</div>
+            <div className="al-error" role="alert" style={{ marginBottom: 14, padding: '10px 12px', fontSize: 13 }}>
+              {error}
+            </div>
           )}
 
-          {step === 'newPassword' && (
-            <form onSubmit={onSubmitNewPassword} className="al-form" noValidate>
+          {step === 'newPassword' ? (
+            <form onSubmit={onSubmitNewPassword} className="al-form" noValidate style={{ gap: 12 }}>
               <div className="al-field">
                 <label className="al-label" htmlFor="new-password">New password</label>
                 <input
@@ -177,7 +154,7 @@ export const Login: React.FC = () => {
                   required
                   className="al-input"
                   value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
+                  onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
                 />
               </div>
@@ -189,85 +166,111 @@ export const Login: React.FC = () => {
                   required
                   className="al-input"
                   value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
                 />
               </div>
               <button type="submit" className="al-primary-btn" disabled={isSubmitting}>
-                {isSubmitting
-                  ? <><span className="al-spinner" /> Saving…</>
-                  : <>Save password and sign in <ArrowRight size={15} /></>
-                }
+                {isSubmitting ? <><span className="al-spinner" /> Saving…</> : <>Save &amp; sign in <ArrowRight size={15} /></>}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={onSubmit} className="al-form" noValidate style={{ gap: 12 }}>
+              <div className="al-field">
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  className="al-input al-zoho-input"
+                  placeholder="Email address"
+                  aria-label="Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                />
+              </div>
+
+              <div className="al-field">
+                <div className="al-input-wrap">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    className="al-input al-zoho-input al-input-pw"
+                    placeholder="Password"
+                    aria-label="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    className="al-pw-toggle"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+                <div style={{ textAlign: 'right', marginTop: 2 }}>
+                  <Link to="/contact?interest=other" className="al-forgot" style={{ fontSize: 12 }}>
+                    Forgot password?
+                  </Link>
+                </div>
+              </div>
+
+              <button type="submit" className="al-primary-btn" disabled={isSubmitting} style={{ marginTop: 0, padding: '12px 14px' }}>
+                {isSubmitting ? <><span className="al-spinner" /> Signing in…</> : <>Sign in <ArrowRight size={15} /></>}
               </button>
             </form>
           )}
 
-          {/* Email / password form */}
-          {step === 'signIn' && (
-          <form onSubmit={onSubmit} className="al-form" noValidate>
-            <div className="al-field">
-              <label className="al-label" htmlFor="email">Email address</label>
-              <input
-                id="email" type="email" required
-                className="al-input"
-                placeholder="you@company.com"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                autoComplete="email"
-              />
-            </div>
+          <div className="al-zoho-social-section">
+            <span className="al-zoho-social-label">Sign in using</span>
+            <GoogleOneTap nextPath="/" disabled={isSubmitting} onError={(msg) => setError(msg)} />
+            <SocialButtons nextPath="/" disabled={isSubmitting} iconOnly onError={(msg) => setError(msg)} />
+          </div>
 
-            <div className="al-field">
-              <div className="al-label-row">
-                <label className="al-label" htmlFor="password">Password</label>
-                <Link to="/contact?interest=other" className="al-forgot">Forgot password?</Link>
-              </div>
-              <div className="al-input-wrap">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  className="al-input al-input-pw"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-                <button
-                  type="button"
-                  className="al-pw-toggle"
-                  onClick={() => setShowPassword(v => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
-
-            <button type="submit" className="al-primary-btn" disabled={isSubmitting}>
-              {isSubmitting
-                ? <><span className="al-spinner" /> Logging in…</>
-                : <>Login <ArrowRight size={15} /></>
-              }
-            </button>
-          </form>
-          )}
-
-          {/* Divider */}
-          <div className="al-divider"><span>or continue with</span></div>
-
-          {/* In-page Google One Tap + Social buttons */}
-          <GoogleOneTap nextPath="/" disabled={isSubmitting} onError={(msg) => setError(msg)} />
-          <SocialButtons nextPath="/" disabled={isSubmitting} onError={(msg) => setError(msg)} />
-
-          {/* Switch to signup */}
-          <p className="al-switch">
-            New to Actecal?{' '}
-            <Link to="/get-started" className="al-switch-link">Create your workspace</Link>
+          <p className="al-switch" style={{ textAlign: 'left', marginTop: 14, fontSize: 13 }}>
+            Don&apos;t have an Actecal account?{' '}
+            <Link to="/get-started" className="al-switch-link">Sign up now</Link>
           </p>
-
         </div>
-      </main>
+
+        {/* ── RIGHT PANE: Zoho-style Security Spotlight Carousel ─────── */}
+        <div className="al-zoho-right">
+          <div className="al-zoho-illus">
+            <div className="al-zoho-orbit">
+              <div className="al-zoho-shield-ring" style={{ borderColor: `${activeSlide.accent}33` }}>
+                <div className="al-zoho-shield-core" style={{ background: activeSlide.accent }}>
+                  <SlideIcon size={34} color="#ffffff" />
+                </div>
+              </div>
+              <span className="al-zoho-float-badge al-fb-g">G</span>
+              <span className="al-zoho-float-badge al-fb-in">in</span>
+              <span className="al-zoho-float-badge al-fb-2fa">2FA</span>
+            </div>
+          </div>
+
+          <span className="al-zoho-slide-pill" style={{ color: activeSlide.accent, background: `${activeSlide.accent}14` }}>
+            {activeSlide.badge}
+          </span>
+          <h2 className="al-zoho-right-title">{activeSlide.title}</h2>
+          <p className="al-zoho-right-desc">{activeSlide.desc}</p>
+
+          <div className="al-zoho-dots" role="tablist" aria-label="Security highlights">
+            {SECURITY_SLIDES.map((s, idx) => (
+              <button
+                key={s.badge}
+                type="button"
+                aria-label={s.badge}
+                onClick={() => setSlideIdx(idx)}
+                className={`al-zoho-dot${idx === slideIdx ? ' active' : ''}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
