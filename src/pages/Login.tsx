@@ -227,7 +227,7 @@ export const Login: React.FC = () => {
 
           <div className="al-zoho-social-section">
             <span className="al-zoho-social-label">Sign in using</span>
-            <GoogleOneTap nextPath="/" disabled={isSubmitting} onError={(msg) => setError(msg)} />
+            <GoogleOneTap nextPath="/" disabled={isSubmitting} showButton={false} onError={(msg) => setError(msg)} />
             <SocialButtons nextPath="/" disabled={isSubmitting} iconOnly onError={(msg) => setError(msg)} />
           </div>
 

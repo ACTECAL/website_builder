@@ -23,19 +23,24 @@ declare global {
 interface GoogleOneTapProps {
   nextPath?: string;
   disabled?: boolean;
+  showButton?: boolean;
   onError?: (msg: string) => void;
 }
 
 /**
- * Renders Google's personalized "Continue as <Profile>" in-page widget + Google One Tap prompt.
- * Clicking proceeds straight to Google consent with `login_hint`, bypassing the Cognito login form.
+ * Fires Google One Tap's floating "Continue as <Gmail>" prompt (and optionally renders
+ * Google's personalized pill button). Clicking confirms in 1 tap and forwards `login_hint`
+ * to Cognito so already-logged-in Gmail users sign in seamlessly.
  */
 export const GoogleOneTap: React.FC<GoogleOneTapProps> = ({
   nextPath = '/',
   disabled = false,
+  showButton = true,
   onError,
 }) => {
   const btnContainerRef = useRef<HTMLDivElement | null>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   useEffect(() => {
     if (disabled || typeof window === 'undefined' || !GOOGLE_CLIENT_ID) return undefined;
@@ -57,11 +62,11 @@ export const GoogleOneTap: React.FC<GoogleOneTapProps> = ({
               const emailHint = claims?.email ? String(claims.email) : undefined;
               await startSocialSignIn('Google', nextPath, emailHint);
             } catch (err: any) {
-              if (onError) onError(err?.message || 'Could not start Google sign-in.');
+              if (onErrorRef.current) onErrorRef.current(err?.message || 'Could not start Google sign-in.');
             }
           },
         });
-        if (btnContainerRef.current) {
+        if (showButton && btnContainerRef.current) {
           btnContainerRef.current.innerHTML = '';
           window.google.accounts.id.renderButton(btnContainerRef.current, {
             type: 'standard',
@@ -99,7 +104,9 @@ export const GoogleOneTap: React.FC<GoogleOneTapProps> = ({
         window.google?.accounts?.id?.cancel();
       } catch (_) {}
     };
-  }, [disabled, nextPath, onError]);
+  }, [disabled, nextPath, showButton]);
+
+  if (!showButton) return null;
 
   return (
     <div
