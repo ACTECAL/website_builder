@@ -14,14 +14,30 @@ const ERP_DOMAIN =
   process.env.REACT_APP_ERP_DOMAIN ||
   (typeof window !== 'undefined' && window.location.hostname.startsWith('erp-dev.') ? 'erp-dev.actecal.com' : 'erp.actecal.com');
 
-const BUSINESS_PRESETS = [
-  { id: "retail", label: "Retail & Store", product: "erp", industry: "Retail & E-Commerce" },
-  { id: "hospital", label: "Hospital / Clinic", product: "hms", industry: "Healthcare & HMS" },
-  { id: "mfg", label: "Manufacturing", product: "erp", industry: "Manufacturing & BOM" },
-  { id: "coaching", label: "Coaching & Exams", product: "exam", industry: "Education & Exams" },
-  { id: "hospitality", label: "Restaurant / Hotel", product: "erp", industry: "Hospitality" },
-  { id: "general", label: "General ERP", product: "erp", industry: "General Business" },
+const INDUSTRY_OPTIONS = [
+  { group: "Retail & Commerce", id: "medical-store", label: "Medical Store / Pharmacy", product: "erp", units: "Strip, Tab, Bottle, Box" },
+  { group: "Retail & Commerce", id: "garments", label: "Garments & Apparel Store", product: "erp", units: "Pcs, Size (S–XXL), Set" },
+  { group: "Retail & Commerce", id: "grocery", label: "Grocery, Kirana & Supermarket", product: "erp", units: "Kg, g, L, Pack" },
+  { group: "Retail & Commerce", id: "jewellery", label: "Jewellery & Bullion", product: "erp", units: "Gm, Carat, Pcs" },
+  { group: "Retail & Commerce", id: "electronics", label: "Electronics & Mobile Store", product: "erp", units: "Pcs, Serial / IMEI" },
+  { group: "Retail & Commerce", id: "hardware", label: "Hardware, Paints & Sanitary", product: "erp", units: "Pcs, Box, Kg, Sqft" },
+  { group: "Retail & Commerce", id: "ecommerce", label: "General Retail / D2C Brand", product: "erp", units: "Pcs, Pack, Box" },
+  { group: "Healthcare & Labs", id: "hospital", label: "Multispecialty Hospital (OPD / IPD)", product: "hms", units: "Visit, Bed/Day, Lab Test" },
+  { group: "Healthcare & Labs", id: "clinic", label: "Single-Doctor / Specialty Clinic", product: "hms", units: "Consultation, Procedure" },
+  { group: "Healthcare & Labs", id: "pathology", label: "Pathology Lab & Radiology / PACS", product: "hms", units: "Test, DICOM Study" },
+  { group: "Manufacturing & B2B", id: "oem-mfg", label: "OEM / Multi-Vendor BOM Manufacturing", product: "erp", units: "Kg, Nos, Meter, Set" },
+  { group: "Manufacturing & B2B", id: "msme-mfg", label: "MSME Factory / Job Work", product: "erp", units: "Kg, Pcs, Batch" },
+  { group: "Manufacturing & B2B", id: "distributor", label: "B2B Distributor / Warehouse (WMS)", product: "erp", units: "Case, Carton, Pallet" },
+  { group: "Hospitality & Travel", id: "restaurant", label: "Restaurant, Cafe & Cloud Kitchen", product: "erp", units: "Plate, Portion, Kg" },
+  { group: "Hospitality & Travel", id: "hotel", label: "Hotel, Resort & Stay Booking", product: "erp", units: "Room/Night, Package" },
+  { group: "Hospitality & Travel", id: "taxi", label: "Taxi, Fleet & Mobility", product: "erp", units: "Km, Trip, Hour" },
+  { group: "Education & Services", id: "coaching", label: "Coaching Institute & Exams", product: "exam", units: "Batch, Test, Course" },
+  { group: "Education & Services", id: "school", label: "School / College / University", product: "exam", units: "Term, Student, Fee" },
+  { group: "Education & Services", id: "services", label: "CA, Legal & Agency Services", product: "erp", units: "Hour, Milestone, Retainer" },
+  { group: "Education & Services", id: "general", label: "General Business / Other", product: "erp", units: "Pcs, Unit, Service" },
 ];
+
+const INDUSTRY_GROUPS = Array.from(new Set(INDUSTRY_OPTIONS.map((o) => o.group)));
 
 const FREE_EMAIL_DOMAINS = new Set([
   "gmail.com", "googlemail.com", "yahoo.com", "yahoo.in", "outlook.com",
@@ -299,17 +315,21 @@ export const GetStarted: React.FC = () => {
       .replace(/^-+|-+$/g, "")
       .slice(0, 32);
 
-  const [selectedPreset, setSelectedPreset] = useState<string>("general");
+  const [selectedIndustryId, setSelectedIndustryId] = useState<string>("general");
+  const selectedIndustryOpt =
+    INDUSTRY_OPTIONS.find((o) => o.id === selectedIndustryId) || INDUSTRY_OPTIONS[INDUSTRY_OPTIONS.length - 1];
 
-  const applyBusinessPreset = (preset: (typeof BUSINESS_PRESETS)[number]) => {
-    setSelectedPreset(preset.id);
+  const handleIndustrySelect = (industryId: string) => {
+    setSelectedIndustryId(industryId);
+    const opt = INDUSTRY_OPTIONS.find((o) => o.id === industryId);
+    if (!opt) return;
     const matched =
-      products.find((p) => p.name.toLowerCase() === preset.product.toLowerCase()) ||
+      products.find((p) => p.name.toLowerCase() === opt.product.toLowerCase()) ||
       products.find((p) => p.name.toLowerCase() === "erp") ||
       products[0];
     setFormData((prev) => ({
       ...prev,
-      industry: preset.industry,
+      industry: opt.label,
       selectedProduct: matched ? matched.name : prev.selectedProduct,
       modules: matched?.modules?.length ? matched.modules.map((m) => m.id) : prev.modules,
     }));
@@ -580,7 +600,7 @@ export const GetStarted: React.FC = () => {
       company_name: formData.companyName.trim(),
       domain: workspaceDomain,
       subdomain,
-      industry: selectedProductName,           // ← Direct aur safe
+      industry: formData.industry || selectedProductName,
       product: selectedProductName,            // ← Extra safety (agar backend product field maangta hai)
       account_type: formData.accountType,
       subscription: formData.subscription,
@@ -865,6 +885,14 @@ export const GetStarted: React.FC = () => {
                 https://{formData.domain || `your-company.${ERP_DOMAIN}`}
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#cbd5e1", borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 8 }}>
+                <span>Industry</span>
+                <strong style={{ color: "#ffffff", textAlign: "right", maxWidth: 180 }}>{selectedIndustryOpt.label}</strong>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#cbd5e1" }}>
+                <span>Default Units</span>
+                <span style={{ color: "#e2e8f0", textAlign: "right" }}>{selectedIndustryOpt.units}</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#cbd5e1" }}>
                 <span>Suite</span>
                 <strong style={{ color: "#ffffff" }}>{(formData.selectedProduct || "ERP").toUpperCase()} ({formData.modules.length} modules)</strong>
               </div>
@@ -907,7 +935,7 @@ export const GetStarted: React.FC = () => {
                 Start your <span className="auth-title-accent">90-day free demo</span>
               </h1>
               <p className="auth-subtitle" style={{ margin: "3px 0 0", fontSize: 12.5 }}>
-                Pick your business type or continue with Google/social — URL &amp; modules configure automatically.
+                Select your industry or continue with social sign-in — workspace URL &amp; starter units set up cleanly.
               </p>
               {apiError && (
                 <div className="auth-api-error" style={{ marginTop: 8, padding: "8px 12px", fontSize: 12.5 }}>
@@ -974,33 +1002,34 @@ export const GetStarted: React.FC = () => {
               )}
             </div>
 
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-                1. Business Type (auto-picks suite &amp; modules)
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {BUSINESS_PRESETS.map((preset) => {
-                  const active = selectedPreset === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => applyBusinessPreset(preset)}
-                      style={{
-                        padding: "5px 10px",
-                        borderRadius: 99,
-                        border: `1px solid ${active ? "#2563eb" : "#cbd5e1"}`,
-                        background: active ? "#eff6ff" : "#ffffff",
-                        color: active ? "#1d4ed8" : "#334155",
-                        fontSize: 12,
-                        fontWeight: active ? 700 : 500,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
+            <div style={{ marginBottom: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 10, alignItems: "center" }}>
+                <div className="auth-input-group" style={{ marginBottom: 0 }}>
+                  <i className="fa-solid fa-briefcase auth-input-icon"></i>
+                  <select
+                    id="industry"
+                    title="Industry / Business Type"
+                    className="auth-input-max field-select with-icon"
+                    value={selectedIndustryId}
+                    onChange={(e) => handleIndustrySelect(e.target.value)}
+                  >
+                    {INDUSTRY_GROUPS.map((grp) => (
+                      <optgroup key={grp} label={grp}>
+                        {INDUSTRY_OPTIONS.filter((o) => o.group === grp).map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <label htmlFor="industry" className="auth-label-max">
+                    Industry / Business Type
+                  </label>
+                </div>
+                <span style={{ fontSize: 11.5, color: "#64748b", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 11px", whiteSpace: "nowrap" }}>
+                  Units: <strong style={{ color: "#0f172a" }}>{selectedIndustryOpt.units}</strong>
+                </span>
               </div>
             </div>
 
