@@ -2,7 +2,7 @@
 
 .navbar {
     position: fixed;
-    top: 0;
+    top: var(--actecal-banner-h, 0px);
     left: 0;
     width: 100%;
     height: 90px;

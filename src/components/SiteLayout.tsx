@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import Navbar from './Navbar';
+import DevEnvBanner from './DevEnvBanner';
 import { AIAssistant } from './AIAssistant';
 import { InfiniteAura } from './visuals/InfiniteAura';
 import { useLocation } from 'react-router-dom';
@@ -37,7 +38,9 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
     <div 
       ref={wrapperRef}
       className={`site-layout-wrapper ${hideChrome ? 'chrome-hidden' : 'chrome-visible'}`}
+      style={{ paddingTop: 'var(--actecal-banner-h, 0px)' }}
     >
+      <DevEnvBanner />
       <InfiniteAura />
       {!hideChrome && <Navbar />}
       <div className={`site-content ${hideChrome ? 'chrome-hidden' : ''}`}>
