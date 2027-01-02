@@ -74,7 +74,7 @@ export const GoogleOneTap: React.FC<GoogleOneTapProps> = ({
             size: 'large',
             text: 'continue_with',
             shape: 'rectangular',
-            width: Math.min(360, btnContainerRef.current.clientWidth || 320),
+            width: Math.min(380, Math.max(280, btnContainerRef.current.clientWidth || 360)),
           });
         }
         window.google.accounts.id.prompt();

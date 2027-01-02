@@ -926,26 +926,26 @@ export const GetStarted: React.FC = () => {
         {/* Form Section */}
         <div className="auth-form-container getstarted-content-wrapper">
           <div className="auth-form-box getstarted-form-box">
-            <header style={{ marginBottom: 18 }}>
+            <header style={{ marginBottom: 20 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
-                <h1 className="auth-title text-shimmer" style={{ fontSize: "1.6rem", margin: 0 }}>
+                <h1 className="auth-title text-shimmer" style={{ fontSize: "1.65rem", margin: 0 }}>
                   Start your <span className="auth-title-accent">90-day free demo</span>
                 </h1>
-                <a href="/login" style={{ fontSize: 12.5, fontWeight: 600, color: "#64748b", textDecoration: "none" }}>
+                <a href="/login" style={{ fontSize: 13, fontWeight: 600, color: "#64748b", textDecoration: "none" }}>
                   Have a workspace? <span style={{ color: "#2563eb" }}>Sign in →</span>
                 </a>
               </div>
-              <p className="auth-subtitle" style={{ margin: "4px 0 0", fontSize: 13 }}>
+              <p className="auth-subtitle" style={{ margin: "6px 0 0", fontSize: 13.5 }}>
                 Launch your isolated workspace in under 2 minutes — no credit card required.
               </p>
               {apiError && (
-                <div className="auth-api-error" style={{ marginTop: 10, padding: "9px 12px", fontSize: 13 }}>
+                <div className="auth-api-error" style={{ marginTop: 12, padding: "10px 14px", fontSize: 13 }}>
                   <i className="fas fa-exclamation-circle"></i> {apiError}
                 </div>
               )}
             </header>
 
-            <div style={{ marginBottom: 14 }}>
+            <div style={{ marginBottom: 18 }}>
               {socialVerified && socialSession ? (
                 <div
                   style={{
@@ -953,16 +953,16 @@ export const GetStarted: React.FC = () => {
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: 10,
-                    padding: "9px 12px",
+                    padding: "11px 14px",
                     borderRadius: 10,
                     background: "#ecfdf5",
                     border: "1px solid #a7f3d0",
                     color: "#065f46",
-                    fontSize: 12.5,
+                    fontSize: 13,
                   }}
                 >
                   <span>
-                    <i className="fa-solid fa-circle-check" style={{ marginRight: 6 }}></i>
+                    <i className="fa-solid fa-circle-check" style={{ marginRight: 7 }}></i>
                     Signed in with <strong>{socialSession.provider}</strong> ({socialSession.email}) — verified
                   </span>
                   <button
@@ -977,7 +977,7 @@ export const GetStarted: React.FC = () => {
                       color: "#047857",
                       textDecoration: "underline",
                       cursor: "pointer",
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: 600,
                       padding: 0,
                     }}
@@ -986,10 +986,13 @@ export const GetStarted: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div style={{ display: "grid", gap: 10 }}>
+                <div style={{ padding: "14px 16px", borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0", display: "grid", gap: 10 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center" }}>
+                    Quick Sign-Up with Google or Social
+                  </div>
                   <GoogleOneTap
                     nextPath="/get-started"
-                    showButton={false}
+                    showButton={true}
                     disabled={isSubmitting || sendingCode}
                     onError={(msg) => setApiError(msg)}
                   />
@@ -999,11 +1002,13 @@ export const GetStarted: React.FC = () => {
                     disabled={isSubmitting || sendingCode}
                     onError={(msg) => setApiError(msg)}
                   />
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ flex: 1, height: 1, background: "#e2e8f0" }} />
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Or enter business details</span>
-                    <div style={{ flex: 1, height: 1, background: "#e2e8f0" }} />
-                  </div>
+                </div>
+              )}
+              {!socialVerified && (
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 18 }}>
+                  <div style={{ flex: 1, height: 1, background: "#e2e8f0" }} />
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.07em" }}>Or enter business details</span>
+                  <div style={{ flex: 1, height: 1, background: "#e2e8f0" }} />
                 </div>
               )}
             </div>
@@ -1082,7 +1087,7 @@ export const GetStarted: React.FC = () => {
 
                   <div className="form-row" style={{ alignItems: "start" }}>
                     <div>
-                      <div className="auth-input-group" style={{ marginBottom: 10 }}>
+                      <div className="auth-input-group" style={{ marginBottom: 14 }}>
                         <i className="fa-solid fa-briefcase auth-input-icon"></i>
                         <select
                           id="industry"
@@ -1108,9 +1113,9 @@ export const GetStarted: React.FC = () => {
                     </div>
 
                     <div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 41, padding: "6px 12px", borderRadius: 9, background: "#ffffff", border: `1.5px solid ${touched.domain && !formData.domain ? "#ef4444" : "#e2e8f0"}` }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 7, flex: 1, minWidth: 0 }}>
-                          <i className="fa-solid fa-globe" style={{ color: "#2563eb", fontSize: 13, flexShrink: 0 }} />
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 45, padding: "8px 14px", borderRadius: 10, background: "#ffffff", border: `1.5px solid ${touched.domain && !formData.domain ? "#ef4444" : "#e2e8f0"}`, marginBottom: 4 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
+                          <i className="fa-solid fa-globe" style={{ color: "#2563eb", fontSize: 13.5, flexShrink: 0 }} />
                           {isEditMode ? (
                             <input
                               id="domain"
@@ -1118,12 +1123,12 @@ export const GetStarted: React.FC = () => {
                               onChange={(e) => handleInputChange("domain", e.target.value)}
                               onBlur={() => handleBlur("domain")}
                               placeholder={`your-slug.${ERP_DOMAIN}`}
-                              style={{ border: "1px solid #93c5fd", borderRadius: 6, padding: "2px 7px", fontSize: 12.5, fontWeight: 600, color: "#0f172a", width: "100%", minWidth: 0 }}
+                              style={{ border: "1px solid #93c5fd", borderRadius: 6, padding: "2px 7px", fontSize: 13, fontWeight: 600, color: "#0f172a", width: "100%", minWidth: 0 }}
                             />
                           ) : (
                             <span
                               title={formData.domain ? `https://${formData.domain}` : `https://your-company.${ERP_DOMAIN}`}
-                              style={{ fontSize: 12.5, fontWeight: 600, color: formData.domain ? "#0f172a" : "#94a3b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                              style={{ fontSize: 13, fontWeight: 600, color: formData.domain ? "#0f172a" : "#94a3b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
                             >
                               {formData.domain || `company.${ERP_DOMAIN}`}
                             </span>
@@ -1132,12 +1137,12 @@ export const GetStarted: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setIsEditMode((v) => !v)}
-                          style={{ background: "none", border: 0, color: "#2563eb", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 600, flexShrink: 0 }}
+                          style={{ background: "none", border: 0, color: "#2563eb", cursor: "pointer", padding: 0, fontSize: 12.5, fontWeight: 600, flexShrink: 0 }}
                         >
                           {isEditMode ? "Done" : "Edit"}
                         </button>
                       </div>
-                      <div style={{ fontSize: 11, color: "#64748b", paddingLeft: 4, marginTop: 4, marginBottom: 10 }}>
+                      <div style={{ fontSize: 11.5, color: "#64748b", paddingLeft: 4, marginBottom: 14 }}>
                         Workspace URL
                       </div>
                     </div>
@@ -1223,7 +1228,7 @@ export const GetStarted: React.FC = () => {
                     </div>
                   )}
 
-                  <div style={{ display: "grid", gridTemplateColumns: formData.accountType === "paid" ? "1fr 1fr 1fr" : "1fr 1.2fr", gap: 10, marginBottom: 10, alignItems: "center" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: formData.accountType === "paid" ? "1fr 1fr 1fr" : "1fr 1.2fr", gap: 14, marginBottom: 14, alignItems: "center" }}>
                     <div className="auth-input-group" style={{ marginBottom: 0 }}>
                       <i className="fa-solid fa-layer-group auth-input-icon"></i>
                       <select
@@ -1311,7 +1316,7 @@ export const GetStarted: React.FC = () => {
                     )}
                   </div>
 
-                  <div style={{ padding: "8px 12px", borderRadius: 9, background: "#ffffff", border: "1px solid #e2e8f0", marginBottom: 10 }}>
+                  <div style={{ padding: "11px 14px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", marginBottom: 18 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
                         <strong style={{ color: "#0f172a" }}>Modules Included</strong>
