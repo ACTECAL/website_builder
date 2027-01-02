@@ -13,24 +13,26 @@
 
 .getstarted-page.auth-page {
   display: flex;
-  height: 100vh;
+  min-height: calc(100vh - var(--actecal-banner-h, 0px));
+  height: calc(100vh - var(--actecal-banner-h, 0px));
   overflow: hidden;
   background: #fff;
 }
 
 /* ═══════════════════════════════════════════════
-   SIDEBAR — Actecal light style
+   SIDEBAR — Compact Live Workspace Preview
 ═══════════════════════════════════════════════ */
 .auth-sidebar {
-  width: 460px;
+  width: 340px;
   flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid #e2e8f0;
+  background: #0f172a;
+  color: #f8fafc;
+  border-right: 1px solid #1e293b;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 48px 44px;
+  padding: 26px 24px;
   overflow: hidden;
 }
 
@@ -120,7 +122,7 @@
 ═══════════════════════════════════════════════ */
 .auth-form-container.getstarted-content-wrapper {
   flex: 1;
-  height: 100vh;
+  height: calc(100vh - var(--actecal-banner-h, 0px));
   overflow-y: auto; overflow-x: hidden;
   background: #f8fafc;
   scrollbar-width: thin;
@@ -132,12 +134,12 @@
 }
 
 .auth-form-box.getstarted-form-box {
-  max-width: 740px !important;
+  max-width: 700px !important;
   width: 100%; margin: 0 auto;
-  padding: 40px 52px 100px;
+  padding: 20px 32px 36px;
   background: transparent;
   backdrop-filter: none; -webkit-backdrop-filter: none;
-  animation: gsFadeUp .5s ease both;
+  animation: gsFadeUp .4s ease both;
 }
 
 /* ═══════════════════════════════════════════════
@@ -226,23 +228,23 @@
   gap: 14px;
 }
 
-.auth-input-group { position: relative; margin-bottom: 16px; width: 100%; }
+.auth-input-group { position: relative; margin-bottom: 10px; width: 100%; }
 
 .auth-input-icon {
-  position: absolute; left: 16px; top: 50%;
+  position: absolute; left: 13px; top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8; font-size: 14px; pointer-events: none; z-index: 2;
+  color: #94a3b8; font-size: 13px; pointer-events: none; z-index: 2;
   transition: color .2s;
 }
 
 .auth-input-max {
-  width: 100%; padding: 14px 16px;
+  width: 100%; padding: 10px 14px;
   background: #fff; border: 1.5px solid #e2e8f0;
-  border-radius: 10px; font-size: 14px; font-weight: 500;
+  border-radius: 9px; font-size: 13.5px; font-weight: 500;
   color: #0f172a; font-family: inherit; outline: none;
   transition: border-color .2s, box-shadow .2s;
 }
-.auth-input-max.with-icon { padding-left: 44px; }
+.auth-input-max.with-icon { padding-left: 38px; }
 .auth-input-max::placeholder { color: #94a3b8; }
 
 .auth-input-max:focus {
@@ -261,12 +263,12 @@
 
 /* Floating label */
 .auth-label-max {
-  position: absolute; left: 16px; top: 50%;
+  position: absolute; left: 14px; top: 50%;
   transform: translateY(-50%);
-  font-size: 14px; color: #94a3b8;
+  font-size: 13px; color: #94a3b8;
   pointer-events: none; transition: all .2s; z-index: 1;
 }
-.auth-input-max.with-icon ~ .auth-label-max { left: 44px; }
+.auth-input-max.with-icon ~ .auth-label-max { left: 38px; }
 
 .auth-input-max:focus ~ .auth-label-max,
 .auth-input-max:not(:placeholder-shown) ~ .auth-label-max {

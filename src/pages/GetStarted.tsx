@@ -14,6 +14,30 @@ const ERP_DOMAIN =
   process.env.REACT_APP_ERP_DOMAIN ||
   (typeof window !== 'undefined' && window.location.hostname.startsWith('erp-dev.') ? 'erp-dev.actecal.com' : 'erp.actecal.com');
 
+const BUSINESS_PRESETS = [
+  { id: "retail", label: "Retail & Store", product: "erp", industry: "Retail & E-Commerce" },
+  { id: "hospital", label: "Hospital / Clinic", product: "hms", industry: "Healthcare & HMS" },
+  { id: "mfg", label: "Manufacturing", product: "erp", industry: "Manufacturing & BOM" },
+  { id: "coaching", label: "Coaching & Exams", product: "exam", industry: "Education & Exams" },
+  { id: "hospitality", label: "Restaurant / Hotel", product: "erp", industry: "Hospitality" },
+  { id: "general", label: "General ERP", product: "erp", industry: "General Business" },
+];
+
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com", "googlemail.com", "yahoo.com", "yahoo.in", "outlook.com",
+  "hotmail.com", "live.com", "icloud.com", "me.com", "proton.me", "protonmail.com",
+]);
+
+const inferCompanyFromEmail = (email: string) => {
+  const parts = String(email || "").trim().toLowerCase().split("@");
+  if (parts.length !== 2 || !parts[1] || FREE_EMAIL_DOMAINS.has(parts[1])) return "";
+  const host = parts[1].split(".")[0] || "";
+  if (host.length < 2) return "";
+  return host
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
 // App selection logic refined for Elite++ grid
 
 export const GetStarted: React.FC = () => {
@@ -275,9 +299,35 @@ export const GetStarted: React.FC = () => {
       .replace(/^-+|-+$/g, "")
       .slice(0, 32);
 
+  const [selectedPreset, setSelectedPreset] = useState<string>("general");
+
+  const applyBusinessPreset = (preset: (typeof BUSINESS_PRESETS)[number]) => {
+    setSelectedPreset(preset.id);
+    const matched =
+      products.find((p) => p.name.toLowerCase() === preset.product.toLowerCase()) ||
+      products.find((p) => p.name.toLowerCase() === "erp") ||
+      products[0];
+    setFormData((prev) => ({
+      ...prev,
+      industry: preset.industry,
+      selectedProduct: matched ? matched.name : prev.selectedProduct,
+      modules: matched?.modules?.length ? matched.modules.map((m) => m.id) : prev.modules,
+    }));
+  };
+
   const handleInputChange = (name: string, value: any) => {
     setFormData((prev) => {
       const next = { ...prev, [name]: value };
+      if (name === "contactEmail" && !prev.companyName.trim()) {
+        const inferred = inferCompanyFromEmail(String(value || ""));
+        if (inferred) {
+          next.companyName = inferred;
+          if (!domainTouchedManually) {
+            const slug = slugifyCompany(inferred);
+            next.domain = slug ? `${slug}.${ERP_DOMAIN}` : "";
+          }
+        }
+      }
       if (name === "companyName" && !domainTouchedManually) {
         const slug = slugifyCompany(String(value || ""));
         next.domain = slug ? `${slug}.${ERP_DOMAIN}` : "";
@@ -791,140 +841,82 @@ export const GetStarted: React.FC = () => {
       )}
 
       <div className="getstarted-page auth-page">
-        {/* Sidebar Section - Replicating Login aesthetic exactly */}
+        {/* Compact Live Workspace Preview Sidebar */}
         <div className="auth-sidebar">
-          <div className="auth-sidebar-content">
-            <div className="auth-glass-badge">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m5 12 5 5L20 7" />
-              </svg>
-              <span>Actecal Enterprise</span>
+          <div className="auth-sidebar-content" style={{ display: "grid", gap: 18 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 99, width: "fit-content", background: "rgba(59,130,246,0.16)", border: "1px solid rgba(96,165,250,0.3)", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#93c5fd" }}>
+              Actecal Enterprise Cloud
             </div>
 
-            {/* Ambient Background Elements */}
-            <div className="auth-ambient-blob blob-1"></div>
-            <div className="auth-ambient-blob blob-2"></div>
-            <div className="auth-ambient-blob blob-3"></div>
-
-            {/* Cinematic Light Streaks */}
-            <div className="auth-light-streaks">
-              <div className="light-streak streak-1"></div>
-              <div className="light-streak streak-2"></div>
-              <div className="light-streak streak-3"></div>
+            <div>
+              <h2 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 800, lineHeight: 1.25, color: "#ffffff" }}>
+                Your isolated workspace, live in 2 minutes.
+              </h2>
+              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "#94a3b8" }}>
+                Dedicated tenant DB, Cognito SSO, GST e-invoicing, WhatsApp commerce &amp; AI workflows.
+              </p>
             </div>
 
-            {/* Floating Particle System */}
-            <div className="auth-particles">
-              {[...Array(40)].map((_, i) => (
-                <div
-                  key={i}
-                  className={`particle p-${i % 5}`}
-                  style={{
-                    left: `${Math.random() * 100}%`,
-                    top: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 5}s`,
-                    opacity: 0.1 + Math.random() * 0.4,
-                    transform: `scale(${0.5 + Math.random()})`,
-                  }}
-                ></div>
+            <div style={{ padding: 14, borderRadius: 12, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", display: "grid", gap: 9 }}>
+              <div style={{ fontSize: 10.5, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+                Live Workspace Preview
+              </div>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#60a5fa", wordBreak: "break-all" }}>
+                https://{formData.domain || `your-company.${ERP_DOMAIN}`}
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#cbd5e1", borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 8 }}>
+                <span>Suite</span>
+                <strong style={{ color: "#ffffff" }}>{(formData.selectedProduct || "ERP").toUpperCase()} ({formData.modules.length} modules)</strong>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#cbd5e1" }}>
+                <span>Mode</span>
+                <strong style={{ color: "#4ade80" }}>
+                  {formData.accountType === "demo" ? "90-Day Free Demo (₹0 today)" : "Paid Production"}
+                </strong>
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gap: 8 }}>
+              {[
+                { icon: "fa-database", text: "Strict per-tenant DB isolation" },
+                { icon: "fa-shield-halved", text: "MFA, DPDP privacy & Cognito SSO" },
+                { icon: "fa-file-export", text: "30-day export & revival grace" },
+              ].map((b) => (
+                <div key={b.text} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5, color: "#cbd5e1" }}>
+                  <i className={`fa-solid ${b.icon}`} style={{ color: "#60a5fa", width: 14, textAlign: "center" }} />
+                  <span>{b.text}</span>
+                </div>
               ))}
-            </div>
-
-            <h2 className="auth-sidebar-title">
-              The foundation of your digital ecosystem.
-            </h2>
-
-            <div className="auth-feature-list">
-              <div className="auth-feature-item">
-                <div className="auth-feature-icon-wrapper">
-                  <i className="fas fa-rocket"></i>
-                </div>
-                <div className="auth-feature-text">
-                  Rapid Deployment Architecture
-                </div>
-              </div>
-
-              <div className="auth-feature-item">
-                <div className="auth-feature-icon-wrapper">
-                  <i className="fas fa-shield-alt"></i>
-                </div>
-                <div className="auth-feature-text">
-                  Bank-Grade Infrastructure
-                </div>
-              </div>
-
-              <div className="auth-feature-item">
-                <div className="auth-feature-icon-wrapper">
-                  <i className="fas fa-sync"></i>
-                </div>
-                <div className="auth-feature-text">
-                  Real-time Data Synchronization
-                </div>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Form Section - Aligning with Login.tsx structure */}
+        {/* Form Section */}
         <div className="auth-form-container getstarted-content-wrapper">
           <div className="auth-form-box getstarted-form-box">
-            {/* Step indicator */}
-            <div
-              className="setup-step-indicator animate-slide-up"
-              style={{ animationDelay: "0.05s" }}
-            >
-              <div className="step-item step-done">
-                <div className="step-dot">
-                  <i className="fa-solid fa-check"></i>
-                </div>
-                <span>Account</span>
+            <header style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "#1d4ed8", background: "#eff6ff", border: "1px solid #bfdbfe", padding: "3px 10px", borderRadius: 99 }}>
+                  <i className="fa-solid fa-bolt" /> Instant 2-Min Workspace Setup
+                </span>
+                <a href="/login" style={{ fontSize: 12, fontWeight: 600, color: "#475569", textDecoration: "none" }}>
+                  Already have an account? <span style={{ color: "#2563eb" }}>Sign in →</span>
+                </a>
               </div>
-              <div className="step-line step-done-line"></div>
-              <div className="step-item step-done">
-                <div className="step-dot">
-                  <i className="fa-solid fa-check"></i>
-                </div>
-                <span>Choose Apps</span>
-              </div>
-              <div className="step-line step-done-line"></div>
-              <div className="step-item step-active">
-                <div className="step-dot">
-                  <span>3</span>
-                </div>
-                <span>Setup</span>
-              </div>
-            </div>
-
-            <header
-              className="form-header-full animate-slide-up"
-              style={{ animationDelay: "0.1s" }}
-            >
-              <div className="auth-title-wrapper">
-                <h1 className="auth-title text-shimmer" style={{ fontSize: "1.85rem", margin: 0 }}>
-                  Start your <span className="auth-title-accent">90-day free demo</span>
-                </h1>
-                <div className="title-glass-accent"></div>
-              </div>
-              <p className="auth-subtitle">
-                Enter your business &amp; contact details — your isolated workspace URL is created automatically in under 2 minutes.
+              <h1 className="auth-title text-shimmer" style={{ fontSize: "1.45rem", margin: 0 }}>
+                Start your <span className="auth-title-accent">90-day free demo</span>
+              </h1>
+              <p className="auth-subtitle" style={{ margin: "3px 0 0", fontSize: 12.5 }}>
+                Pick your business type or continue with Google/social — URL &amp; modules configure automatically.
               </p>
               {apiError && (
-                <div className="auth-api-error">
+                <div className="auth-api-error" style={{ marginTop: 8, padding: "8px 12px", fontSize: 12.5 }}>
                   <i className="fas fa-exclamation-circle"></i> {apiError}
                 </div>
               )}
             </header>
 
-            <div style={{ marginBottom: 20 }}>
+            <div style={{ marginBottom: 12 }}>
               {socialVerified && socialSession ? (
                 <div
                   style={{
@@ -932,17 +924,17 @@ export const GetStarted: React.FC = () => {
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: 10,
-                    padding: "10px 14px",
-                    borderRadius: 10,
+                    padding: "8px 12px",
+                    borderRadius: 9,
                     background: "#ecfdf5",
                     border: "1px solid #a7f3d0",
                     color: "#065f46",
-                    fontSize: 13,
+                    fontSize: 12.5,
                   }}
                 >
                   <span>
-                    <i className="fa-solid fa-circle-check" style={{ marginRight: 8 }}></i>
-                    Signed in with <strong>{socialSession.provider}</strong> ({socialSession.email}) — email pre-verified
+                    <i className="fa-solid fa-circle-check" style={{ marginRight: 6 }}></i>
+                    Signed in via <strong>{socialSession.provider}</strong> ({socialSession.email}) — verified
                   </span>
                   <button
                     type="button"
@@ -961,33 +953,55 @@ export const GetStarted: React.FC = () => {
                       padding: 0,
                     }}
                   >
-                    Use another account
+                    Switch
                   </button>
                 </div>
               ) : (
-                <div
-                  style={{
-                    padding: "14px 16px",
-                    borderRadius: 12,
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
-                  }}
-                >
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    Quick Sign-Up with Social Account
-                  </div>
+                <div style={{ display: "grid", gap: 6 }}>
                   <GoogleOneTap
                     nextPath="/get-started"
+                    showButton={false}
                     disabled={isSubmitting || sendingCode}
                     onError={(msg) => setApiError(msg)}
                   />
                   <SocialButtons
                     nextPath="/get-started"
+                    compactPills={true}
                     disabled={isSubmitting || sendingCode}
                     onError={(msg) => setApiError(msg)}
                   />
                 </div>
               )}
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+                1. Business Type (auto-picks suite &amp; modules)
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {BUSINESS_PRESETS.map((preset) => {
+                  const active = selectedPreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyBusinessPreset(preset)}
+                      style={{
+                        padding: "5px 10px",
+                        borderRadius: 99,
+                        border: `1px solid ${active ? "#2563eb" : "#cbd5e1"}`,
+                        background: active ? "#eff6ff" : "#ffffff",
+                        color: active ? "#1d4ed8" : "#334155",
+                        fontSize: 12,
+                        fontWeight: active ? 700 : 500,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
@@ -996,8 +1010,7 @@ export const GetStarted: React.FC = () => {
                 <div className="step-fields animate-fade-in">
                   <div className="form-row">
                     <div
-                      className="auth-input-group animate-slide-up"
-                      style={{ animationDelay: "0.1s" }}
+                      className="auth-input-group"
                       onMouseMove={handleInputMouseMove}
                     >
                       <i className="fa-regular fa-user auth-input-icon"></i>
@@ -1017,8 +1030,7 @@ export const GetStarted: React.FC = () => {
                     </div>
 
                     <div
-                      className="auth-input-group animate-slide-up"
-                      style={{ animationDelay: "0.2s" }}
+                      className="auth-input-group"
                       onMouseMove={handleInputMouseMove}
                     >
                       <i className="fa-regular fa-envelope auth-input-icon"></i>
@@ -1034,12 +1046,14 @@ export const GetStarted: React.FC = () => {
                         onBlur={() => handleBlur("contactEmail")}
                       />
                       <label htmlFor="contactEmail" className="auth-label-max">
-                        Company Email
+                        Work / Business Email *
                       </label>
                     </div>
+                  </div>
+
+                  <div className="form-row">
                     <div
-                      className="auth-input-group animate-slide-up"
-                      style={{ animationDelay: "0.25s" }}
+                      className="auth-input-group"
                       onMouseMove={handleInputMouseMove}
                     >
                       <i className="fa-solid fa-phone auth-input-icon"></i>
@@ -1057,65 +1071,58 @@ export const GetStarted: React.FC = () => {
                         onBlur={() => handleBlur("contactPhone")}
                       />
                       <label htmlFor="contactPhone" className="auth-label-max">
-                        Mobile Number
+                        Mobile Number *
+                      </label>
+                    </div>
+
+                    <div
+                      className="auth-input-group"
+                      onMouseMove={handleInputMouseMove}
+                    >
+                      <i className="fa-regular fa-building auth-input-icon"></i>
+                      <input
+                        id="companyName"
+                        className={`auth-input-max with-icon ${touched.companyName && !formData.companyName ? "error" : ""}`}
+                        placeholder=" "
+                        value={formData.companyName}
+                        onChange={(e) =>
+                          handleInputChange("companyName", e.target.value)
+                        }
+                        onBlur={() => handleBlur("companyName")}
+                      />
+                      <label htmlFor="companyName" className="auth-label-max">
+                        Company / Business Name *
                       </label>
                     </div>
                   </div>
 
-                  <div
-                    className="auth-input-group animate-slide-up"
-                    style={{ animationDelay: "0.3s" }}
-                    onMouseMove={handleInputMouseMove}
-                  >
-                    <i className="fa-regular fa-building auth-input-icon"></i>
-                    <input
-                      id="companyName"
-                      className={`auth-input-max with-icon ${touched.companyName && !formData.companyName ? "error" : ""}`}
-                      placeholder=" "
-                      value={formData.companyName}
-                      onChange={(e) =>
-                        handleInputChange("companyName", e.target.value)
-                      }
-                      onBlur={() => handleBlur("companyName")}
-                    />
-                    <label htmlFor="companyName" className="auth-label-max">
-                      Company Name *
-                    </label>
-                  </div>
-
-                  {/* Domain Field — auto-generated from Company Name with optional edit/suggestions */}
-                  <div
-                    className="auth-input-group animate-slide-up"
-                    style={{ animationDelay: "0.35s" }}
-                    onMouseMove={handleInputMouseMove}
-                  >
-                    <i className="fa-regular fa-globe auth-input-icon"></i>
-                    <input
-                      id="domain"
-                      className={`auth-input-max with-icon ${touched.domain && !formData.domain ? "error" : ""} ${!isEditMode ? "readonly" : ""}`}
-                      placeholder={isEditMode ? "Enter custom slug" : "Auto-generated workspace URL"}
-                      value={formData.domain}
-                      onChange={(e) => {
-                        if (isEditMode) {
-                          handleInputChange("domain", e.target.value);
-                        }
-                      }}
-                      onBlur={() => handleBlur("domain")}
-                      readOnly={!isEditMode}
-                    />
-                    <label htmlFor="domain" className="auth-label-max">
-                      Workspace URL *
-                    </label>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4, fontSize: 12, color: "#64748b" }}>
-                      <span>Auto-generated from company name</span>
-                      <button
-                        type="button"
-                        onClick={() => setIsEditMode((v) => !v)}
-                        style={{ background: "none", border: 0, color: "#2563eb", cursor: "pointer", padding: 0, fontWeight: 600 }}
-                      >
-                        {isEditMode ? "Done editing URL" : "Customize URL"}
-                      </button>
+                  {/* Inline Workspace URL Pill */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, padding: "8px 12px", borderRadius: 9, background: "#ffffff", border: `1.5px solid ${touched.domain && !formData.domain ? "#ef4444" : "#e2e8f0"}`, marginBottom: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 220 }}>
+                      <i className="fa-solid fa-globe" style={{ color: "#2563eb", fontSize: 13 }} />
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: "#64748b", whiteSpace: "nowrap" }}>URL:</span>
+                      {isEditMode ? (
+                        <input
+                          id="domain"
+                          value={formData.domain}
+                          onChange={(e) => handleInputChange("domain", e.target.value)}
+                          onBlur={() => handleBlur("domain")}
+                          placeholder={`your-slug.${ERP_DOMAIN}`}
+                          style={{ border: "1px solid #93c5fd", borderRadius: 6, padding: "3px 8px", fontSize: 12.5, fontWeight: 600, color: "#0f172a", flex: 1, minWidth: 160 }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: formData.domain ? "#0f172a" : "#94a3b8" }}>
+                          {formData.domain ? `https://${formData.domain}` : `https://your-company.${ERP_DOMAIN} (auto)`}
+                        </span>
+                      )}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditMode((v) => !v)}
+                      style={{ background: "none", border: 0, color: "#2563eb", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 600 }}
+                    >
+                      {isEditMode ? "Done" : "Edit URL"}
+                    </button>
                   </div>
 
                   {domainSuggestions && isEditMode && (
@@ -1198,13 +1205,9 @@ export const GetStarted: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="form-row">
-                    <div
-                      className="auth-input-group animate-slide-up"
-                      style={{ animationDelay: "0.4s" }}
-                      onMouseMove={handleInputMouseMove}
-                    >
-                      <i className="fa-solid fa-industry auth-input-icon"></i>
+                  <div style={{ display: "grid", gridTemplateColumns: formData.accountType === "paid" ? "1fr 1fr 1fr" : "1fr 1.2fr", gap: 10, marginBottom: 10, alignItems: "center" }}>
+                    <div className="auth-input-group" style={{ marginBottom: 0 }}>
+                      <i className="fa-solid fa-layer-group auth-input-icon"></i>
                       <select
                         id="selectedProduct"
                         title="Select Product"
@@ -1215,9 +1218,9 @@ export const GetStarted: React.FC = () => {
                         }
                         onBlur={() => handleBlur("selectedProduct")}
                       >
-                        <option value="">Select Product</option>
+                        <option value="">Select Suite</option>
                         {productsLoading ? (
-                          <option value="" disabled>Loading products...</option>
+                          <option value="" disabled>Loading suites...</option>
                         ) : (
                           products.map((product) => (
                             <option key={product.name} value={product.name}>
@@ -1226,116 +1229,84 @@ export const GetStarted: React.FC = () => {
                           ))
                         )}
                       </select>
-                      <label
-                        htmlFor="selectedProduct"
-                        className="auth-label-max"
-                      >
-                        Select Product *
-                      </label>
-                      {getFieldError("selectedProduct") && (
-                        <div className="field-error">
-                          {getFieldError("selectedProduct")}
-                        </div>
-                      )}
-                    </div>
-
-                    <div
-                      className="auth-input-group animate-slide-up"
-                      style={{ animationDelay: "0.5s" }}
-                      onMouseMove={handleInputMouseMove}
-                    >
-                      <i className="fa-regular fa-credit-card auth-input-icon"></i>
-                      <select
-                        id="subscription"
-                        title="Choose Subscription Plan"
-                        className="auth-input-max field-select with-icon"
-                        value={formData.subscription}
-                        onChange={(e) => {
-                          const selectedValue = e.target.value;
-                          handleInputChange("subscription", selectedValue);
-                          // Store selected plan details for payment
-                          const plan = subscriptionPlans.find(p => p.name.toLowerCase() === selectedValue.toLowerCase());
-                          setSelectedPlan(plan);
-                        }}
-                      >
-                        <option value="">Select a plan</option>
-                        {subscriptionPlans.map((plan: any) => (
-                          <option key={plan.id} value={plan.name.toLowerCase()}>
-                            {plan.name} - ₹{plan.price}/{plan.billing_cycle}
-                          </option>
-                        ))}
-                      </select>
-                      <label htmlFor="subscription" className="auth-label-max">
-                        Choose Plan
+                      <label htmlFor="selectedProduct" className="auth-label-max">
+                        Suite *
                       </label>
                     </div>
-                  </div>
 
-                  <div
-                    className="field-group-full animate-slide-up"
-                    style={{ animationDelay: "0.6s" }}
-                  >
-                    <label className="field-label-full">Account Type</label>
-                    <div className="account-type-grid">
-                      <div
-                        className={`account-card-max ${formData.accountType === "demo" ? "active" : ""}`}
-                        onClick={() => handleInputChange("accountType", "demo")}
-                      >
-                        <div className="card-glow"></div>
-                        <div className="account-card-icon">
-                          <i className="fa-solid fa-flask"></i>
-                        </div>
-                        <div className="account-card-content">
-                          <div className="account-card-title">
-                            90-Day (3-Month) Free Demo
-                          </div>
-                          <div className="account-card-desc">
-                            Full access for 3 months + 30-day report export &amp; DB revival grace. No card required.
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        className={`account-card-max ${formData.accountType === "paid" ? "active" : ""}`}
-                        onClick={() => handleInputChange("accountType", "paid")}
-                      >
-                        <div className="card-glow"></div>
-                        <div className="account-card-icon">
-                          <i className="fa-solid fa-building-shield"></i>
-                        </div>
-                        <div className="account-card-content">
-                          <div className="account-card-title">Paid Account</div>
-                          <div className="account-card-desc">
-                            Create your official production environment.
-                          </div>
-                        </div>
-                      </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 3, borderRadius: 9, background: "#e2e8f0" }}>
+                      {[
+                        { id: "demo" as const, label: "90-Day Free Demo" },
+                        { id: "paid" as const, label: "Paid Plan" },
+                      ].map((opt) => {
+                        const active = formData.accountType === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleInputChange("accountType", opt.id)}
+                            style={{
+                              padding: "8px 8px",
+                              borderRadius: 7,
+                              border: "none",
+                              background: active ? "#ffffff" : "transparent",
+                              color: active ? "#1d4ed8" : "#475569",
+                              fontWeight: 700,
+                              fontSize: 12,
+                              cursor: "pointer",
+                              boxShadow: active ? "0 1px 3px rgba(15,23,42,0.12)" : "none",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
                     </div>
+
+                    {formData.accountType === "paid" && (
+                      <div className="auth-input-group" style={{ marginBottom: 0 }}>
+                        <i className="fa-regular fa-credit-card auth-input-icon"></i>
+                        <select
+                          id="subscription"
+                          title="Choose Subscription Plan"
+                          className="auth-input-max field-select with-icon"
+                          value={formData.subscription}
+                          onChange={(e) => {
+                            const selectedValue = e.target.value;
+                            handleInputChange("subscription", selectedValue);
+                            const plan = subscriptionPlans.find(p => p.name.toLowerCase() === selectedValue.toLowerCase());
+                            setSelectedPlan(plan);
+                          }}
+                        >
+                          <option value="">Select plan</option>
+                          {subscriptionPlans.map((plan: any) => (
+                            <option key={plan.id} value={plan.name.toLowerCase()}>
+                              {plan.name} - ₹{plan.price}/{plan.billing_cycle}
+                            </option>
+                          ))}
+                        </select>
+                        <label htmlFor="subscription" className="auth-label-max">
+                          Plan
+                        </label>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="field-group-full module-selection-group">
-                    <div
-                      className="module-header-max animate-slide-up"
-                      style={{ animationDelay: "0.65s", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}
-                    >
-                      <div>
-                        <div className="module-header-title-row">
-                          <h3 className="module-title-max">Modules Included</h3>
-                          {formData.modules.length > 0 && (
-                            <span className="module-badge-max">
-                              {formData.modules.length} selected
-                            </span>
-                          )}
-                        </div>
-                        <p className="module-subtitle-max">
-                          Recommended modules are pre-selected automatically for fast launch.
-                        </p>
+                  <div style={{ padding: "8px 12px", borderRadius: 9, background: "#ffffff", border: "1px solid #e2e8f0", marginBottom: 10 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+                        <strong style={{ color: "#0f172a" }}>Modules Included</strong>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "#eff6ff", color: "#1d4ed8" }}>
+                          {formData.modules.length} active
+                        </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowModulesCustomizer((v) => !v)}
-                        style={{ background: "#eff6ff", border: "1px solid #bfdbfe", color: "#1d4ed8", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                        style={{ background: "#eff6ff", border: "1px solid #bfdbfe", color: "#1d4ed8", borderRadius: 7, padding: "4px 10px", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}
                       >
-                        {showModulesCustomizer ? "Hide Module Picker" : "Customize Modules"}
+                        {showModulesCustomizer ? "Hide Picker" : "Customize"}
                       </button>
                     </div>
 
