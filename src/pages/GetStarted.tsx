@@ -1082,7 +1082,7 @@ export const GetStarted: React.FC = () => {
 
                   <div className="form-row" style={{ alignItems: "start" }}>
                     <div>
-                      <div className="auth-input-group" style={{ marginBottom: 4 }}>
+                      <div className="auth-input-group" style={{ marginBottom: 10 }}>
                         <i className="fa-solid fa-briefcase auth-input-icon"></i>
                         <select
                           id="industry"
@@ -1104,9 +1104,6 @@ export const GetStarted: React.FC = () => {
                         <label htmlFor="industry" className="auth-label-max">
                           Industry / Business Type
                         </label>
-                      </div>
-                      <div style={{ fontSize: 11, color: "#64748b", paddingLeft: 4, marginBottom: 10 }}>
-                        Starter units: {selectedIndustryOpt.units}
                       </div>
                     </div>
 
@@ -1141,7 +1138,7 @@ export const GetStarted: React.FC = () => {
                         </button>
                       </div>
                       <div style={{ fontSize: 11, color: "#64748b", paddingLeft: 4, marginTop: 4, marginBottom: 10 }}>
-                        Workspace address
+                        Workspace URL
                       </div>
                     </div>
                   </div>
